@@ -1,38 +1,46 @@
 import type { DateMessage, DateSession, Match, Person, ProfileAnalysis } from "./types";
 
 const BASE = process.env.OPENROUTER_BASE_URL ?? "https://openrouter.ai/api/v1";
-const MODEL = process.env.OPENROUTER_MODEL ?? "meta-llama/llama-3.1-8b-instruct";
+const PRIMARY_MODEL = process.env.OPENROUTER_MODEL ?? "openrouter/auto";
+const FALLBACK_MODELS = (process.env.OPENROUTER_FALLBACK_MODELS ?? "")
+  .split(",")
+  .map((s) => s.trim())
+  .filter(Boolean);
 
 async function callLLM(messages: { role: string; content: string }[]): Promise<any | null> {
   const apiKey = process.env.OPENROUTER_API_KEY;
   if (!apiKey) return null;
-  try {
-    const res = await fetch(`${BASE}/chat/completions`, {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        Authorization: `Bearer ${apiKey}`,
-      },
-      body: JSON.stringify({
-        model: MODEL,
-        messages,
-        temperature: 0.7,
-        max_tokens: 1600,
-      }),
-      cache: "no-store",
-    });
-    if (!res.ok) return null;
-    const data = await res.json();
-    const content: string = data?.choices?.[0]?.message?.content ?? "";
+  const models = [PRIMARY_MODEL, ...FALLBACK_MODELS.filter((m) => m && m !== PRIMARY_MODEL)];
+  for (const model of models) {
     try {
-      return JSON.parse(content);
+      const res = await fetch(`${BASE}/chat/completions`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${apiKey}`,
+        },
+        body: JSON.stringify({
+          model,
+          messages,
+          temperature: 0.7,
+          max_tokens: 1600,
+        }),
+        cache: "no-store",
+      });
+      if (!res.ok) continue;
+      const data = await res.json();
+      const content: string = data?.choices?.[0]?.message?.content ?? "";
+      try {
+        return JSON.parse(content);
+      } catch {
+        const m = content.match(/\{[\s\S]*\}/);
+        return m ? JSON.parse(m[0]) : null;
+      }
     } catch {
-      const m = content.match(/\{[\s\S]*\}/);
-      return m ? JSON.parse(m[0]) : null;
+      // try next fallback model
     }
-  } catch {
-    return null;
   }
+  return null;
 }
 
 function asArray(v: any, fallback: string[] = []): string[] {
