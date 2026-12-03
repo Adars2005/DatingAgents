@@ -106,14 +106,19 @@ export default function AddPersonForm(_props: Props) {
             <input value={instagramUrl} onChange={(e) => setInstagramUrl(e.target.value)} placeholder="https://www.instagram.com/…" className="w-full rounded-xl border border-white/10 bg-black/40 px-4 py-3 text-sm outline-none focus:border-fuchsia-500" />
           </div>
         </div>
+        <p className="rounded-xl border border-fuchsia-500/20 bg-fuchsia-500/[0.06] px-3 py-2 text-xs leading-relaxed text-fuchsia-200/80">
+          LinkedIn and Instagram usually block server-side reads with a login wall. Pasting a few lines from the bio
+          below gives the agent real signal and a much sharper read — the agent will never treat “Instagram” itself as
+          an interest.
+        </p>
         <div className="grid gap-4 sm:grid-cols-2">
           <div>
-            <label className="mb-1 block text-sm font-medium text-zinc-300">LinkedIn public bio</label>
-            <textarea value={linkedinText} onChange={(e) => setLinkedinText(e.target.value)} rows={3} className="w-full rounded-xl border border-white/10 bg-black/40 px-4 py-3 text-sm outline-none focus:border-fuchsia-500" placeholder="Optional — auto-scraped or pasted" />
+            <label className="mb-1 block text-sm font-medium text-zinc-300">LinkedIn bio / experience</label>
+            <textarea value={linkedinText} onChange={(e) => setLinkedinText(e.target.value)} rows={3} className="w-full rounded-xl border border-white/10 bg-black/40 px-4 py-3 text-sm outline-none focus:border-fuchsia-500" placeholder="Paste headline, about, or experience (recommended)" />
           </div>
           <div>
-            <label className="mb-1 block text-sm font-medium text-zinc-300">Instagram public bio / captions</label>
-            <textarea value={instagramText} onChange={(e) => setInstagramText(e.target.value)} rows={3} className="w-full rounded-xl border border-white/10 bg-black/40 px-4 py-3 text-sm outline-none focus:border-fuchsia-500" placeholder="Optional — auto-scraped or pasted" />
+            <label className="mb-1 block text-sm font-medium text-zinc-300">Instagram bio / captions</label>
+            <textarea value={instagramText} onChange={(e) => setInstagramText(e.target.value)} rows={3} className="w-full rounded-xl border border-white/10 bg-black/40 px-4 py-3 text-sm outline-none focus:border-fuchsia-500" placeholder="Paste bio or a few captions (recommended)" />
           </div>
         </div>
         <button

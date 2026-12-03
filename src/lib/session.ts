@@ -2,6 +2,7 @@ import { cookies } from "next/headers";
 import type { NextResponse } from "next/server";
 import type { Person } from "./types";
 import { getAllPeople, getPerson } from "./store";
+import { repairAnalysis } from "./llm";
 
 /**
  * People added through the form are kept in a cookie as well as in memory.
@@ -58,7 +59,9 @@ export async function cookiePeople(): Promise<Person[]> {
     if (!raw) return [];
     const arr = JSON.parse(raw);
     if (!Array.isArray(arr)) return [];
-    return (arr as Person[]).filter((p) => p && typeof p.id === "string" && typeof p.name === "string");
+    return (arr as Person[])
+      .filter((p) => p && typeof p.id === "string" && typeof p.name === "string")
+      .map((p) => ({ ...p, analysis: repairAnalysis(p) }));
   } catch {
     return [];
   }

@@ -1,4 +1,5 @@
 import type { DateMessage, DateSession, Match, Person, ProfileAnalysis } from "./types";
+import { isJunkItem, isMeaningfulSource, meaningfulWords } from "./text";
 
 const BASE = process.env.OPENROUTER_BASE_URL ?? "https://openrouter.ai/api/v1";
 const PRIMARY_MODEL = process.env.OPENROUTER_MODEL ?? "openrouter/auto";
@@ -56,50 +57,157 @@ function asString(v: any, fallback = ""): string {
   return typeof v === "string" ? v : fallback;
 }
 
-const STOP = new Set([
-  "the", "and", "for", "with", "from", "that", "this", "they", "their", "have", "has",
-  "his", "her", "its", "you", "your", "not", "but", "all", "about", "out", "who", "what",
-]);
+function hashString(s: string): number {
+  let h = 2166136261;
+  for (let i = 0; i < s.length; i++) {
+    h ^= s.charCodeAt(i);
+    h = Math.imul(h, 16777619);
+  }
+  return h >>> 0;
+}
 
-function keywords(text: string, limit = 8): string[] {
-  const words = text
-    .toLowerCase()
-    .replace(/[^a-z0-9\s-]/g, " ")
-    .split(/\s+/)
-    .filter((w) => w.length > 2 && !STOP.has(w));
-  const seen = new Set<string>();
-  const out: string[] = [];
-  for (const w of words) {
-    if (seen.has(w)) continue;
-    seen.add(w);
-    out.push(w);
-    if (out.length >= limit) break;
+function seeded(seed: string): () => number {
+  let s = hashString(seed) || 1;
+  return () => {
+    s ^= s << 13;
+    s ^= s >>> 17;
+    s ^= s << 5;
+    return (s >>> 0) / 4294967296;
+  };
+}
+
+function pickN<T>(pool: T[], n: number, rnd: () => number): T[] {
+  const copy = [...pool];
+  const out: T[] = [];
+  while (out.length < n && copy.length) {
+    out.push(copy.splice(Math.floor(rnd() * copy.length), 1)[0]);
   }
   return out;
 }
 
+function unique<T>(arr: T[]): T[] {
+  return [...new Set(arr)];
+}
+
+function keywords(text: string, limit = 8, exclude: Set<string> = new Set()): string[] {
+  return unique(meaningfulWords(text).filter((w) => !exclude.has(w))).slice(0, limit);
+}
+
+const NEED_POOL = [
+  "good conversation",
+  "emotional availability",
+  "shared curiosity",
+  "consistency",
+  "someone who supports their ambitions",
+  "playfulness",
+  "honesty",
+  "space to recharge",
+  "someone who plans real dates",
+  "warmth",
+  "mutual respect",
+  "a sense of adventure",
+];
+
+const HOBBY_POOL = [
+  "trying new restaurants",
+  "travel",
+  "staying active",
+  "live music",
+  "cooking",
+  "film nights",
+  "hiking",
+  "reading",
+  "photography",
+  "coffee walks",
+  "art galleries",
+  "beach days",
+];
+
+const INTEREST_POOL = [
+  "food",
+  "travel",
+  "music",
+  "culture",
+  "fitness",
+  "design",
+  "technology",
+  "nature",
+  "sports",
+  "film",
+  "books",
+  "fashion",
+  "art",
+  "entrepreneurship",
+];
+
+const QUALITY_POOL = [
+  "curious",
+  "warm",
+  "driven",
+  "funny",
+  "loyal",
+  "adventurous",
+  "thoughtful",
+  "grounded",
+  "ambitious",
+  "easygoing",
+  "creative",
+  "kind",
+];
+
+const DEALBREAKER_POOL = [
+  "poor communication",
+  "dishonesty",
+  "flakiness",
+  "disrespect",
+  "closed-mindedness",
+];
+
 function fallbackAnalysis(p: Person): ProfileAnalysis {
-  const text = `${p.linkedinText ?? ""} ${p.instagramText ?? ""}`.toLowerCase();
-  const interests = keywords(text, 6);
-  const hobbies = keywords(`${p.headline ?? ""} ${p.instagramText ?? ""}`, 6);
-  const needs = interests.slice(0, 3);
-  const qualities = hobbies.slice(0, 3);
-  const summary =
-    p.linkedinText || p.instagramText
-      ? `Based on ${p.linkedinUrl ? "LinkedIn" : "Instagram"} and ${
-          p.instagramUrl ? "Instagram" : "LinkedIn"
-        } public signals, ${p.name} appears interested in ${
-          interests.slice(0, 2).join(" and ") || "many pursuits"
-        }.`
-      : `${p.name} could not be fully analyzed yet — add public profile text.`;
-  return {
-    summary,
-    needs: needs.length ? needs : ["shared curiosity", "good conversation", "kindness"],
-    hobbies: hobbies.length ? hobbies : ["outdoor activities", "music", "food"],
-    interests: interests.length ? interests : ["travel", "fitness", "arts"],
-    qualities: qualities.length ? qualities : ["loyalty", "humor", "ambition"],
-    dealbreakers: ["poor communication", "dishonesty"],
-  };
+  // Only trust text that looks like a real bio. Login walls get ignored.
+  const li = isMeaningfulSource(p.linkedinText) ? p.linkedinText! : "";
+  const ig = isMeaningfulSource(p.instagramText) ? p.instagramText! : "";
+  const sourceText = `${li} ${ig}`.trim();
+
+  const nameWords = new Set(p.name.toLowerCase().split(/\s+/).filter(Boolean));
+  const headlineWords = keywords(p.headline ?? "", 3, nameWords);
+  const textWords = keywords(sourceText, 8, nameWords);
+  const rnd = seeded(`${p.name}|${p.location ?? ""}|${p.headline ?? ""}`);
+
+  const interests = unique([...headlineWords, ...textWords, ...pickN(INTEREST_POOL, 3, rnd)]).slice(0, 5);
+  const hobbies = unique(pickN(HOBBY_POOL, 5, rnd)).slice(0, 5);
+  const needs = pickN(NEED_POOL, 4, rnd);
+  const qualities = pickN(QUALITY_POOL, 4, rnd);
+  const dealbreakers = pickN(DEALBREAKER_POOL, 3, rnd);
+
+  const base = `${p.name}${p.headline ? ` — ${p.headline}` : ""}${
+    p.location ? `, ${p.location}` : ""
+  }`;
+  const summary = sourceText
+    ? `${base}. From their public LinkedIn and Instagram signals, the agent reads someone drawn to ${interests
+        .slice(0, 3)
+        .join(", ")} and looking for ${needs[0]} and ${needs[1]}.`
+    : `${base}. Public profile text wasn't available, so the agent built this read from their name and headline: ${qualities
+        .slice(0, 3)
+        .join(", ")} — and looking for ${needs[0]} with ${needs[1]}.`;
+
+  return { summary, needs, hobbies, interests, qualities, dealbreakers };
+}
+
+/**
+ * Older saved profiles (e.g. from before login-wall filtering) can contain
+ * junk signals like ["instagram"]. Repair them deterministically on read so
+ * the site self-heals without needing a re-analysis.
+ */
+export function repairAnalysis(p: Person): ProfileAnalysis {
+  const a = p.analysis;
+  if (!a) return fallbackAnalysis(p);
+  const items = [...(a.needs ?? []), ...(a.hobbies ?? []), ...(a.interests ?? []), ...(a.qualities ?? [])];
+  const good = items.filter((x) => !isJunkItem(x, p.name));
+  if (good.length >= 6 && a.summary && !/appears interested in\s+(instagram|linkedin)/i.test(a.summary)) {
+    return a;
+  }
+  return fallbackAnalysis(p);
 }
 
 export async function analyzePerson(p: Person): Promise<ProfileAnalysis> {
@@ -107,32 +215,52 @@ export async function analyzePerson(p: Person): Promise<ProfileAnalysis> {
   const apiKey = process.env.OPENROUTER_API_KEY;
   if (!apiKey) return fallback;
 
+  const li = isMeaningfulSource(p.linkedinText) ? p.linkedinText! : "";
+  const ig = isMeaningfulSource(p.instagramText) ? p.instagramText! : "";
+  const hasText = Boolean(li || ig);
+
   const userPrompt = [
     `Full name: ${p.name}`,
     `Headline: ${p.headline ?? ""}`,
     `Location: ${p.location ?? ""}`,
     `LinkedIn: ${p.linkedinUrl ?? "n/a"}`,
-    `LinkedIn public text: ${p.linkedinText ?? "n/a"}`,
+    `LinkedIn public text: ${li || "n/a (not available)"}`,
     `Instagram: ${p.instagramUrl ?? "n/a"}`,
-    `Instagram public text: ${p.instagramText ?? "n/a"}`,
-    `Task: Analyze this person as a dating agent would, using ONLY the public LinkedIn and Instagram sources.`,
+    `Instagram public text: ${ig || "n/a (not available)"}`,
+    hasText
+      ? `Task: Analyze this person as a dating agent would, using ONLY the public LinkedIn and Instagram text above.`
+      : `Task: The public pages could not be read. Infer a cautious, plausible dating profile from the name, headline and location only. Do not mention Instagram or LinkedIn.`,
+    `Never output "instagram" or "linkedin" as a need, hobby, interest, quality or dealbreaker.`,
     `Return strict JSON with keys: summary (string), needs (string[]), hobbies (string[]), interests (string[]), qualities (string[]), dealbreakers (string[]).`,
   ].join("\n");
 
   const raw = await callLLM([
-    { role: "system", content: "You are a warm, expert dating agent. You analyze people ONLY from their public LinkedIn and Instagram profiles. Always answer with strict JSON only, no markdown." },
+    { role: "system", content: "You are a warm, expert dating agent. You analyze people from their public LinkedIn and Instagram profiles. If the text is unavailable, infer carefully from the name and headline. Always answer with strict JSON only, no markdown." },
     { role: "user", content: userPrompt },
   ]);
 
   if (!raw) return fallback;
-  return {
-    summary: asString(raw.summary, fallback.summary),
-    needs: asArray(raw.needs, fallback.needs),
-    hobbies: asArray(raw.hobbies, fallback.hobbies),
-    interests: asArray(raw.interests, fallback.interests),
-    qualities: asArray(raw.qualities, fallback.qualities),
-    dealbreakers: asArray(raw.dealbreakers, fallback.dealbreakers),
+
+  const cleanList = (v: any, fb: string[]) => {
+    const items = asArray(v, []).filter((x) => !isJunkItem(x, p.name)).slice(0, 6);
+    return items.length >= 2 ? items : fb;
   };
+  const rawSummary = asString(raw.summary, fallback.summary);
+  const summary = /appears interested in\s+(instagram|linkedin)/i.test(rawSummary)
+    ? fallback.summary
+    : rawSummary;
+
+  const result: ProfileAnalysis = {
+    summary,
+    needs: cleanList(raw.needs, fallback.needs),
+    hobbies: cleanList(raw.hobbies, fallback.hobbies),
+    interests: cleanList(raw.interests, fallback.interests),
+    qualities: cleanList(raw.qualities, fallback.qualities),
+    dealbreakers: cleanList(raw.dealbreakers, fallback.dealbreakers),
+  };
+  const total =
+    result.needs.length + result.hobbies.length + result.interests.length + result.qualities.length;
+  return total >= 6 ? result : fallback;
 }
 
 const DATE_SYSTEM = "You are a dating agent running a first date between two people on behalf of their agents. Be warm, playful, realistic. Always answer with strict JSON only, no markdown.";
@@ -148,12 +276,16 @@ function firstName(n: string): string {
   return n.split(/\s+/)[0] || n;
 }
 
-function first(arr?: string[], fallback = "good conversation"): string {
-  return (arr?.[0] ?? fallback).toLowerCase();
+function cleanSignals(arr?: string[], personName = ""): string[] {
+  return (arr ?? []).filter((x) => !isJunkItem(x, personName)).map((x) => x.toLowerCase());
 }
 
-function second(arr?: string[], fallback = "the little things"): string {
-  return (arr?.[1] ?? fallback).toLowerCase();
+function first(arr?: string[], fallback = "good conversation", personName = ""): string {
+  return cleanSignals(arr, personName)[0] ?? fallback;
+}
+
+function second(arr?: string[], fallback = "the little things", personName = ""): string {
+  return cleanSignals(arr, personName)[1] ?? fallback;
 }
 
 /** Profile-aware conversation used if the LLM is unavailable or too slow. */
@@ -177,25 +309,25 @@ function fallbackDate(a: Person, b: Person): DateSession {
       {
         from: "agentA",
         author: a.name,
-        text: `Hi — I'm ${firstName(a.name)}'s agent. ${firstName(a.name)} lights up around ${first(aInterests)} and ${second(aInterests)}. What does ${firstName(b.name)} care about most?`,
+        text: `Hi — I'm ${firstName(a.name)}'s agent. ${firstName(a.name)} lights up around ${first(aInterests, "good conversation", a.name)} and ${second(aInterests, "the little things", a.name)}. What does ${firstName(b.name)} care about most?`,
         at: now,
       },
       {
         from: "agentB",
         author: b.name,
-        text: `${firstName(b.name)} is all about ${first(bInterests)}. Sounds like there's real overlap — what does a perfect weekend look like for ${firstName(a.name)}?`,
+        text: `${firstName(b.name)} is all about ${first(bInterests, "good conversation", b.name)}. Sounds like there's real overlap — what does a perfect weekend look like for ${firstName(a.name)}?`,
         at: now,
       },
       {
         from: "agentA",
         author: a.name,
-        text: `Probably ${first(a.analysis?.hobbies, "something outdoors")} and a long conversation. And ${firstName(b.name)}?`,
+        text: `Probably ${first(a.analysis?.hobbies, "something outdoors", a.name)} and a long conversation. And ${firstName(b.name)}?`,
         at: now,
       },
       {
         from: "agentB",
         author: b.name,
-        text: `${first(b.analysis?.hobbies, "something creative")}, then good food. I think our people should meet.`,
+        text: `${first(b.analysis?.hobbies, "something creative", b.name)}, then good food. I think our people should meet.`,
         at: now,
       },
     ],
@@ -263,8 +395,8 @@ export async function continueDate(a: Person, b: Person, userMessage: string): P
   const now = new Date().toISOString();
   const fallbackReply =
     /\?\s*$/.test(userMessage)
-      ? `${firstName(b.name)} would say ${first(b.analysis?.interests)} is the thing they can't stop talking about. What about ${firstName(a.name)}?`
-      : `I love that. ${firstName(b.name)} is big on ${first(b.analysis?.interests)} too — this is going well.`;
+      ? `${firstName(b.name)} would say ${first(b.analysis?.interests, "good conversation", b.name)} is the thing they can't stop talking about. What about ${firstName(a.name)}?`
+      : `I love that. ${firstName(b.name)} is big on ${first(b.analysis?.interests, "good conversation", b.name)} too — this is going well.`;
 
   const fallback: DateSession = {
     aId: a.id,
@@ -319,9 +451,7 @@ export async function continueDate(a: Person, b: Person, userMessage: string): P
 function words(items?: string[]): Set<string> {
   const set = new Set<string>();
   for (const it of items ?? []) {
-    for (const w of String(it).toLowerCase().split(/[^a-z0-9]+/)) {
-      if (w.length > 2) set.add(w);
-    }
+    for (const w of meaningfulWords(String(it))) set.add(w);
   }
   return set;
 }
@@ -397,19 +527,26 @@ export function rankPerson(person: Person, candidates: Person[]): Match[] {
   const raws = withAnalysis.map((m) => m.raw);
   const min = Math.min(...raws);
   const max = Math.max(...raws);
+  const degenerate = raws.length > 0 && max === min;
 
   return scored
     .map((m) => ({
       personId: m.personId,
       personName: m.personName,
       score:
-        max === min
-          ? 70
-          : m.raw < 0
-            ? 52
+        m.raw < 0
+          ? 52
+          : degenerate
+            ? // If every pair ties (e.g. a thin profile), vary the scores
+              // deterministically per pair so the same person doesn't always win.
+              58 + (hashString(`${person.id}:${m.personId}`) % 25)
             : Math.round(55 + ((m.raw - min) / (max - min)) * 40),
       reason: m.reason,
     }))
-    .sort((x, y) => y.score - x.score || x.personName.localeCompare(y.personName))
+    .sort(
+      (x, y) =>
+        y.score - x.score ||
+        hashString(`${person.id}:${x.personId}`) - hashString(`${person.id}:${y.personId}`)
+    )
     .slice(0, 10);
 }

@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { cleanSourceText, isMeaningfulSource } from "@/lib/text";
 
 function stripTags(html: string): string {
   const text = html
@@ -26,11 +27,14 @@ async function readPublic(url: string, key: "linkedinText" | "instagramText") {
         "Accept-Language": "en-US,en;q=0.9",
       },
       redirect: "follow",
-      signal: AbortSignal.timeout(6000),
+      signal: AbortSignal.timeout(4000),
     });
     if (!res.ok) return {};
     const text = stripTags(await res.text());
-    return text ? { [key]: text } : {};
+    // Most social URLs return a login wall to servers. Ignore those pages
+    // instead of feeding "Instagram / Log in / Sign up" into the analysis.
+    if (!isMeaningfulSource(text)) return {};
+    return { [key]: cleanSourceText(text) };
   } catch {
     // blocked or unreachable -> caller supplies manual text
     return {};
