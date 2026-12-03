@@ -1,0 +1,1151 @@
+[
+  {
+    "id": "elon-musk",
+    "name": "Elon Musk",
+    "headline": "CEO & Chief Engineer, SpaceX · CEO, Tesla",
+    "location": "Starbase, TX",
+    "hue": 265,
+    "linkedinUrl": "https://www.linkedin.com/in/elonmusk/",
+    "instagramUrl": "https://www.instagram.com/elonmusk/",
+    "linkedinText": "Elon Reeve Musk is a South African-born business magnate and investor focusing on sustainable energy, space exploration and artificial intelligence.",
+    "instagramText": "Mars, rockets, electric cars, AI, memes and X.",
+    "analyzed": true,
+    "createdAt": "2026-12-03T20:04:27.694Z",
+    "analysis": {
+      "summary": "Based on LinkedIn and Instagram public signals, Elon Musk appears interested in elon and reeve.",
+      "needs": [
+        "elon",
+        "reeve",
+        "musk"
+      ],
+      "hobbies": [
+        "ceo",
+        "chief",
+        "engineer",
+        "spacex",
+        "tesla",
+        "mars"
+      ],
+      "interests": [
+        "elon",
+        "reeve",
+        "musk",
+        "south",
+        "african-born",
+        "business"
+      ],
+      "qualities": [
+        "ceo",
+        "chief",
+        "engineer"
+      ],
+      "dealbreakers": [
+        "poor communication",
+        "dishonesty"
+      ]
+    }
+  },
+  {
+    "id": "taylor-swift",
+    "name": "Taylor Swift",
+    "headline": "Recording artist, songwriter",
+    "location": "New York, NY",
+    "hue": 330,
+    "linkedinUrl": "https://www.linkedin.com/in/taylorswift/",
+    "instagramUrl": "https://www.instagram.com/taylorswift/",
+    "linkedinText": "Taylor Swift is an American singer-songwriter known for narrative songwriting and a record-breaking career.",
+    "instagramText": "Eras tour, folklore, songwriting, cats.",
+    "analyzed": true,
+    "createdAt": "2026-12-03T20:04:27.695Z",
+    "analysis": {
+      "summary": "Based on LinkedIn and Instagram public signals, Taylor Swift appears interested in taylor and swift.",
+      "needs": [
+        "taylor",
+        "swift",
+        "american"
+      ],
+      "hobbies": [
+        "recording",
+        "artist",
+        "songwriter",
+        "eras",
+        "tour",
+        "folklore"
+      ],
+      "interests": [
+        "taylor",
+        "swift",
+        "american",
+        "singer-songwriter",
+        "known",
+        "narrative"
+      ],
+      "qualities": [
+        "recording",
+        "artist",
+        "songwriter"
+      ],
+      "dealbreakers": [
+        "poor communication",
+        "dishonesty"
+      ]
+    }
+  },
+  {
+    "id": "lebron-james",
+    "name": "LeBron James",
+    "headline": "NBA Champion · Forward · Business investor",
+    "location": "Los Angeles, CA",
+    "hue": 20,
+    "linkedinUrl": "https://www.linkedin.com/in/lebronjames/",
+    "instagramUrl": "https://www.instagram.com/kingjames/",
+    "linkedinText": "LeBron Ray James is an American professional basketball player and entrepreneur.",
+    "instagramText": "NBA, family, media, business ventures.",
+    "analyzed": true,
+    "createdAt": "2026-12-03T20:04:27.695Z",
+    "analysis": {
+      "summary": "Based on LinkedIn and Instagram public signals, LeBron James appears interested in lebron and ray.",
+      "needs": [
+        "lebron",
+        "ray",
+        "james"
+      ],
+      "hobbies": [
+        "nba",
+        "champion",
+        "forward",
+        "business",
+        "investor",
+        "family"
+      ],
+      "interests": [
+        "lebron",
+        "ray",
+        "james",
+        "american",
+        "professional",
+        "basketball"
+      ],
+      "qualities": [
+        "nba",
+        "champion",
+        "forward"
+      ],
+      "dealbreakers": [
+        "poor communication",
+        "dishonesty"
+      ]
+    }
+  },
+  {
+    "id": "serena-williams",
+    "name": "Serena Williams",
+    "headline": "Tennis champion · Investor",
+    "location": "Palm Springs, CA",
+    "hue": 350,
+    "linkedinUrl": "https://www.linkedin.com/in/serenawilliams/",
+    "instagramUrl": "https://www.instagram.com/serenawilliams/",
+    "linkedinText": "Serena Williams is a retired professional tennis player and venture investor.",
+    "instagramText": "Tennis, fashion, investing, family.",
+    "analyzed": true,
+    "createdAt": "2026-12-03T20:04:27.695Z",
+    "analysis": {
+      "summary": "Based on LinkedIn and Instagram public signals, Serena Williams appears interested in serena and williams.",
+      "needs": [
+        "serena",
+        "williams",
+        "retired"
+      ],
+      "hobbies": [
+        "tennis",
+        "champion",
+        "investor",
+        "fashion",
+        "investing",
+        "family"
+      ],
+      "interests": [
+        "serena",
+        "williams",
+        "retired",
+        "professional",
+        "tennis",
+        "player"
+      ],
+      "qualities": [
+        "tennis",
+        "champion",
+        "investor"
+      ],
+      "dealbreakers": [
+        "poor communication",
+        "dishonesty"
+      ]
+    }
+  },
+  {
+    "id": "cristiano-ronaldo",
+    "name": "Cristiano Ronaldo",
+    "headline": "Footballer · International soccer star",
+    "location": "Lisbon, Portugal",
+    "hue": 15,
+    "linkedinUrl": "https://www.linkedin.com/in/cristiano-ronaldo/",
+    "instagramUrl": "https://www.instagram.com/cristiano/",
+    "linkedinText": "Cristiano Ronaldo dos Santos Aveiro is a Portuguese professional footballer.",
+    "instagramText": "CR7, family, football, philanthropy.",
+    "analyzed": true,
+    "createdAt": "2026-12-03T20:04:27.695Z",
+    "analysis": {
+      "summary": "Based on LinkedIn and Instagram public signals, Cristiano Ronaldo appears interested in cristiano and ronaldo.",
+      "needs": [
+        "cristiano",
+        "ronaldo",
+        "dos"
+      ],
+      "hobbies": [
+        "footballer",
+        "international",
+        "soccer",
+        "star",
+        "cr7",
+        "family"
+      ],
+      "interests": [
+        "cristiano",
+        "ronaldo",
+        "dos",
+        "santos",
+        "aveiro",
+        "portuguese"
+      ],
+      "qualities": [
+        "footballer",
+        "international",
+        "soccer"
+      ],
+      "dealbreakers": [
+        "poor communication",
+        "dishonesty"
+      ]
+    }
+  },
+  {
+    "id": "bill-gates",
+    "name": "Bill Gates",
+    "headline": "Co-founder of Microsoft · Philanthropist",
+    "location": "Seattle, WA",
+    "hue": 200,
+    "linkedinUrl": "https://www.linkedin.com/in/billgates/",
+    "instagramUrl": "https://www.instagram.com/billgates/",
+    "linkedinText": "William Henry Gates III is an American business magnate and philanthropist.",
+    "instagramText": "Climate, philanthropy, health, reading.",
+    "analyzed": true,
+    "createdAt": "2026-12-03T20:04:27.695Z",
+    "analysis": {
+      "summary": "Based on LinkedIn and Instagram public signals, Bill Gates appears interested in william and henry.",
+      "needs": [
+        "william",
+        "henry",
+        "gates"
+      ],
+      "hobbies": [
+        "co-founder",
+        "microsoft",
+        "philanthropist",
+        "climate",
+        "philanthropy",
+        "health"
+      ],
+      "interests": [
+        "william",
+        "henry",
+        "gates",
+        "iii",
+        "american",
+        "business"
+      ],
+      "qualities": [
+        "co-founder",
+        "microsoft",
+        "philanthropist"
+      ],
+      "dealbreakers": [
+        "poor communication",
+        "dishonesty"
+      ]
+    }
+  },
+  {
+    "id": "jeff-bezos",
+    "name": "Jeff Bezos",
+    "headline": "Founder of Amazon · Owner of Blue Origin",
+    "location": "Seattle, WA",
+    "hue": 40,
+    "linkedinUrl": "https://www.linkedin.com/in/jeffbezos/",
+    "instagramUrl": "https://www.instagram.com/jeffbezos/",
+    "linkedinText": "Jeffrey Preston Bezos is an American entrepreneur and space tourist.",
+    "instagramText": "Blue Origin, space, Amazon, science.",
+    "analyzed": true,
+    "createdAt": "2026-12-03T20:04:27.695Z",
+    "analysis": {
+      "summary": "Based on LinkedIn and Instagram public signals, Jeff Bezos appears interested in jeffrey and preston.",
+      "needs": [
+        "jeffrey",
+        "preston",
+        "bezos"
+      ],
+      "hobbies": [
+        "founder",
+        "amazon",
+        "owner",
+        "blue",
+        "origin",
+        "space"
+      ],
+      "interests": [
+        "jeffrey",
+        "preston",
+        "bezos",
+        "american",
+        "entrepreneur",
+        "space"
+      ],
+      "qualities": [
+        "founder",
+        "amazon",
+        "owner"
+      ],
+      "dealbreakers": [
+        "poor communication",
+        "dishonesty"
+      ]
+    }
+  },
+  {
+    "id": "mark-zuckerberg",
+    "name": "Mark Zuckerberg",
+    "headline": "CEO of Meta · Co-founder of Facebook",
+    "location": "Menlo Park, CA",
+    "hue": 210,
+    "linkedinUrl": "https://www.linkedin.com/in/markzuckerberg/",
+    "instagramUrl": "https://www.instagram.com/zuck/",
+    "linkedinText": "Mark Elliot Zuckerberg is an American technology entrepreneur.",
+    "instagramText": "Meta, virtual reality, AI, startups.",
+    "analyzed": true,
+    "createdAt": "2026-12-03T20:04:27.695Z",
+    "analysis": {
+      "summary": "Based on LinkedIn and Instagram public signals, Mark Zuckerberg appears interested in mark and elliot.",
+      "needs": [
+        "mark",
+        "elliot",
+        "zuckerberg"
+      ],
+      "hobbies": [
+        "ceo",
+        "meta",
+        "co-founder",
+        "facebook",
+        "virtual",
+        "reality"
+      ],
+      "interests": [
+        "mark",
+        "elliot",
+        "zuckerberg",
+        "american",
+        "technology",
+        "entrepreneur"
+      ],
+      "qualities": [
+        "ceo",
+        "meta",
+        "co-founder"
+      ],
+      "dealbreakers": [
+        "poor communication",
+        "dishonesty"
+      ]
+    }
+  },
+  {
+    "id": "beyonce",
+    "name": "Beyoncé",
+    "headline": "Recording artist, performer, producer",
+    "location": "Los Angeles, CA",
+    "hue": 300,
+    "linkedinUrl": "https://www.linkedin.com/in/beyonce/",
+    "instagramUrl": "https://www.instagram.com/beyonce/",
+    "linkedinText": "Beyoncé Giselle Knowles-Carter is an American singer and performer.",
+    "instagramText": "Renaissance, performances, family, activism.",
+    "analyzed": true,
+    "createdAt": "2026-12-03T20:04:27.695Z",
+    "analysis": {
+      "summary": "Based on LinkedIn and Instagram public signals, Beyoncé appears interested in beyonc and giselle.",
+      "needs": [
+        "beyonc",
+        "giselle",
+        "knowles-carter"
+      ],
+      "hobbies": [
+        "recording",
+        "artist",
+        "performer",
+        "producer",
+        "renaissance",
+        "performances"
+      ],
+      "interests": [
+        "beyonc",
+        "giselle",
+        "knowles-carter",
+        "american",
+        "singer",
+        "performer"
+      ],
+      "qualities": [
+        "recording",
+        "artist",
+        "performer"
+      ],
+      "dealbreakers": [
+        "poor communication",
+        "dishonesty"
+      ]
+    }
+  },
+  {
+    "id": "ed-sheeran",
+    "name": "Ed Sheeran",
+    "headline": "Singer-songwriter, producer",
+    "location": "London, UK",
+    "hue": 90,
+    "linkedinUrl": "https://www.linkedin.com/in/edsheeran/",
+    "instagramUrl": "https://www.instagram.com/edsheeran/",
+    "linkedinText": "Ed Sheeran is an English singer-songwriter and multi-instrumentalist.",
+    "instagramText": "Guitar, songwriting, touring, love.",
+    "analyzed": true,
+    "createdAt": "2026-12-03T20:04:27.695Z",
+    "analysis": {
+      "summary": "Based on LinkedIn and Instagram public signals, Ed Sheeran appears interested in sheeran and english.",
+      "needs": [
+        "sheeran",
+        "english",
+        "singer-songwriter"
+      ],
+      "hobbies": [
+        "singer-songwriter",
+        "producer",
+        "guitar",
+        "songwriting",
+        "touring",
+        "love"
+      ],
+      "interests": [
+        "sheeran",
+        "english",
+        "singer-songwriter",
+        "multi-instrumentalist",
+        "guitar",
+        "songwriting"
+      ],
+      "qualities": [
+        "singer-songwriter",
+        "producer",
+        "guitar"
+      ],
+      "dealbreakers": [
+        "poor communication",
+        "dishonesty"
+      ]
+    }
+  },
+  {
+    "id": "bad-bunny",
+    "name": "Bad Bunny",
+    "headline": "Singer, songwriter, rapper",
+    "location": "San Juan, PR",
+    "hue": 280,
+    "linkedinUrl": "https://www.linkedin.com/in/badbunnypr/",
+    "instagramUrl": "https://www.instagram.com/badbunny/",
+    "linkedinText": "Benito Antonio Martínez Ocasio is a Puerto Rican singer and songwriter.",
+    "instagramText": "Reggaeton, Puerto Rico, touring, music.",
+    "analyzed": true,
+    "createdAt": "2026-12-03T20:04:27.695Z",
+    "analysis": {
+      "summary": "Based on LinkedIn and Instagram public signals, Bad Bunny appears interested in benito and antonio.",
+      "needs": [
+        "benito",
+        "antonio",
+        "mart"
+      ],
+      "hobbies": [
+        "singer",
+        "songwriter",
+        "rapper",
+        "reggaeton",
+        "puerto",
+        "rico"
+      ],
+      "interests": [
+        "benito",
+        "antonio",
+        "mart",
+        "nez",
+        "ocasio",
+        "puerto"
+      ],
+      "qualities": [
+        "singer",
+        "songwriter",
+        "rapper"
+      ],
+      "dealbreakers": [
+        "poor communication",
+        "dishonesty"
+      ]
+    }
+  },
+  {
+    "id": "drake",
+    "name": "Drake",
+    "headline": "Rap artist, actor, entrepreneur",
+    "location": "Toronto, Canada",
+    "hue": 260,
+    "linkedinUrl": "https://www.linkedin.com/in/drdre/",
+    "instagramUrl": "https://www.instagram.com/drdre/",
+    "linkedinText": "Aubrey Drake Graham is a Canadian rapper and actor.",
+    "instagramText": "Music, OVO, basketball, culture.",
+    "analyzed": true,
+    "createdAt": "2026-12-03T20:04:27.695Z",
+    "analysis": {
+      "summary": "Based on LinkedIn and Instagram public signals, Drake appears interested in aubrey and drake.",
+      "needs": [
+        "aubrey",
+        "drake",
+        "graham"
+      ],
+      "hobbies": [
+        "rap",
+        "artist",
+        "actor",
+        "entrepreneur",
+        "music",
+        "ovo"
+      ],
+      "interests": [
+        "aubrey",
+        "drake",
+        "graham",
+        "canadian",
+        "rapper",
+        "actor"
+      ],
+      "qualities": [
+        "rap",
+        "artist",
+        "actor"
+      ],
+      "dealbreakers": [
+        "poor communication",
+        "dishonesty"
+      ]
+    }
+  },
+  {
+    "id": "rihanna",
+    "name": "Rihanna",
+    "headline": "Founder of Fenty · Singer, businesswoman",
+    "location": "Los Angeles, CA",
+    "hue": 340,
+    "linkedinUrl": "https://www.linkedin.com/in/rihanna/",
+    "instagramUrl": "https://www.instagram.com/rihanna/",
+    "linkedinText": "Robyn Rihanna Fenty is a Barbadian singer and founder of Fenty.",
+    "instagramText": "Fenty, fashion, beauty, music.",
+    "analyzed": true,
+    "createdAt": "2026-12-03T20:04:27.695Z",
+    "analysis": {
+      "summary": "Based on LinkedIn and Instagram public signals, Rihanna appears interested in robyn and rihanna.",
+      "needs": [
+        "robyn",
+        "rihanna",
+        "fenty"
+      ],
+      "hobbies": [
+        "founder",
+        "fenty",
+        "singer",
+        "businesswoman",
+        "fashion",
+        "beauty"
+      ],
+      "interests": [
+        "robyn",
+        "rihanna",
+        "fenty",
+        "barbadian",
+        "singer",
+        "founder"
+      ],
+      "qualities": [
+        "founder",
+        "fenty",
+        "singer"
+      ],
+      "dealbreakers": [
+        "poor communication",
+        "dishonesty"
+      ]
+    }
+  },
+  {
+    "id": "leonardo-dicaprio",
+    "name": "Leonardo DiCaprio",
+    "headline": "Actor, producer, environmentalist",
+    "location": "Los Angeles, CA",
+    "hue": 160,
+    "linkedinUrl": "https://www.linkedin.com/in/leonardodicaprio/",
+    "instagramUrl": "https://www.instagram.com/leonardodicaprio/",
+    "linkedinText": "Leonardo Wilhelm DiCaprio is an American actor and environmental activist.",
+    "instagramText": "Film, climate, philanthropy, adventure.",
+    "analyzed": true,
+    "createdAt": "2026-12-03T20:04:27.695Z",
+    "analysis": {
+      "summary": "Based on LinkedIn and Instagram public signals, Leonardo DiCaprio appears interested in leonardo and wilhelm.",
+      "needs": [
+        "leonardo",
+        "wilhelm",
+        "dicaprio"
+      ],
+      "hobbies": [
+        "actor",
+        "producer",
+        "environmentalist",
+        "film",
+        "climate",
+        "philanthropy"
+      ],
+      "interests": [
+        "leonardo",
+        "wilhelm",
+        "dicaprio",
+        "american",
+        "actor",
+        "environmental"
+      ],
+      "qualities": [
+        "actor",
+        "producer",
+        "environmentalist"
+      ],
+      "dealbreakers": [
+        "poor communication",
+        "dishonesty"
+      ]
+    }
+  },
+  {
+    "id": "jennifer-lawrence",
+    "name": "Jennifer Lawrence",
+    "headline": "Actress, producer",
+    "location": "Los Angeles, CA",
+    "hue": 15,
+    "linkedinUrl": "https://www.linkedin.com/in/jenniferlawrence/",
+    "instagramUrl": "https://www.instagram.com/jenniferlawrence/",
+    "linkedinText": "Jennifer Shrader Lawrence is an American actress.",
+    "instagramText": "Hunger Games, family, baking, friends.",
+    "analyzed": true,
+    "createdAt": "2026-12-03T20:04:27.695Z",
+    "analysis": {
+      "summary": "Based on LinkedIn and Instagram public signals, Jennifer Lawrence appears interested in jennifer and shrader.",
+      "needs": [
+        "jennifer",
+        "shrader",
+        "lawrence"
+      ],
+      "hobbies": [
+        "actress",
+        "producer",
+        "hunger",
+        "games",
+        "family",
+        "baking"
+      ],
+      "interests": [
+        "jennifer",
+        "shrader",
+        "lawrence",
+        "american",
+        "actress",
+        "hunger"
+      ],
+      "qualities": [
+        "actress",
+        "producer",
+        "hunger"
+      ],
+      "dealbreakers": [
+        "poor communication",
+        "dishonesty"
+      ]
+    }
+  },
+  {
+    "id": "tom-cruise",
+    "name": "Tom Cruise",
+    "headline": "Actor, producer",
+    "location": "Los Angeles, CA",
+    "hue": 220,
+    "linkedinUrl": "https://www.linkedin.com/in/tomcruise/",
+    "instagramUrl": "https://www.instagram.com/tomcruise/",
+    "linkedinText": "Thomas Cruise Mapother IV is an American actor and producer.",
+    "instagramText": "Mission Impossible, aviation, stunts.",
+    "analyzed": true,
+    "createdAt": "2026-12-03T20:04:27.695Z",
+    "analysis": {
+      "summary": "Based on LinkedIn and Instagram public signals, Tom Cruise appears interested in thomas and cruise.",
+      "needs": [
+        "thomas",
+        "cruise",
+        "mapother"
+      ],
+      "hobbies": [
+        "actor",
+        "producer",
+        "mission",
+        "impossible",
+        "aviation",
+        "stunts"
+      ],
+      "interests": [
+        "thomas",
+        "cruise",
+        "mapother",
+        "american",
+        "actor",
+        "producer"
+      ],
+      "qualities": [
+        "actor",
+        "producer",
+        "mission"
+      ],
+      "dealbreakers": [
+        "poor communication",
+        "dishonesty"
+      ]
+    }
+  },
+  {
+    "id": "dwayne-johnson",
+    "name": "Dwayne Johnson",
+    "headline": "Actor, producer, former NFL player",
+    "location": "Brea, CA",
+    "hue": 25,
+    "linkedinUrl": "https://www.linkedin.com/in/dwaydjohnson/",
+    "instagramUrl": "https://www.instagram.com/therock/",
+    "linkedinText": "Dwayne Douglas Johnson is an American football coach and actor.",
+    "instagramText": "The Rock, movies, fitness, hard work.",
+    "analyzed": true,
+    "createdAt": "2026-12-03T20:04:27.695Z",
+    "analysis": {
+      "summary": "Based on LinkedIn and Instagram public signals, Dwayne Johnson appears interested in dwayne and douglas.",
+      "needs": [
+        "dwayne",
+        "douglas",
+        "johnson"
+      ],
+      "hobbies": [
+        "actor",
+        "producer",
+        "former",
+        "nfl",
+        "player",
+        "rock"
+      ],
+      "interests": [
+        "dwayne",
+        "douglas",
+        "johnson",
+        "american",
+        "football",
+        "coach"
+      ],
+      "qualities": [
+        "actor",
+        "producer",
+        "former"
+      ],
+      "dealbreakers": [
+        "poor communication",
+        "dishonesty"
+      ]
+    }
+  },
+  {
+    "id": "billie-eilish",
+    "name": "Billie Eilish",
+    "headline": "Singer-songwriter, producer",
+    "location": "Los Angeles, CA",
+    "hue": 190,
+    "linkedinUrl": "https://www.linkedin.com/in/billieeilish/",
+    "instagramUrl": "https://www.instagram.com/billieeilish/",
+    "linkedinText": "Billie Eilish is an American singer and songwriter.",
+    "instagramText": "Alt music, Gen Z, studio, animation.",
+    "analyzed": true,
+    "createdAt": "2026-12-03T20:04:27.695Z",
+    "analysis": {
+      "summary": "Based on LinkedIn and Instagram public signals, Billie Eilish appears interested in billie and eilish.",
+      "needs": [
+        "billie",
+        "eilish",
+        "american"
+      ],
+      "hobbies": [
+        "singer-songwriter",
+        "producer",
+        "alt",
+        "music",
+        "gen",
+        "studio"
+      ],
+      "interests": [
+        "billie",
+        "eilish",
+        "american",
+        "singer",
+        "songwriter",
+        "alt"
+      ],
+      "qualities": [
+        "singer-songwriter",
+        "producer",
+        "alt"
+      ],
+      "dealbreakers": [
+        "poor communication",
+        "dishonesty"
+      ]
+    }
+  },
+  {
+    "id": "tim-cook",
+    "name": "Tim Cook",
+    "headline": "CEO of Apple",
+    "location": "Cupertino, CA",
+    "hue": 45,
+    "linkedinUrl": "https://www.linkedin.com/in/timcook/",
+    "instagramUrl": "https://www.instagram.com/timcook/",
+    "linkedinText": "Timothy Donald Cook is an American business executive.",
+    "instagramText": "Apple, privacy, philanthropy, technology.",
+    "analyzed": true,
+    "createdAt": "2026-12-03T20:04:27.695Z",
+    "analysis": {
+      "summary": "Based on LinkedIn and Instagram public signals, Tim Cook appears interested in timothy and donald.",
+      "needs": [
+        "timothy",
+        "donald",
+        "cook"
+      ],
+      "hobbies": [
+        "ceo",
+        "apple",
+        "privacy",
+        "philanthropy",
+        "technology"
+      ],
+      "interests": [
+        "timothy",
+        "donald",
+        "cook",
+        "american",
+        "business",
+        "executive"
+      ],
+      "qualities": [
+        "ceo",
+        "apple",
+        "privacy"
+      ],
+      "dealbreakers": [
+        "poor communication",
+        "dishonesty"
+      ]
+    }
+  },
+  {
+    "id": "ariana-grande",
+    "name": "Ariana Grande",
+    "headline": "Singer, songwriter, actress",
+    "location": "Los Angeles, CA",
+    "hue": 315,
+    "linkedinUrl": "https://www.linkedin.com/in/arianagrande/",
+    "instagramUrl": "https://www.instagram.com/arianagrande/",
+    "linkedinText": "Ariana Grande-Butera is an American singer and actress.",
+    "instagramText": "Music, food, pets, fashion.",
+    "analyzed": true,
+    "createdAt": "2026-12-03T20:04:27.695Z",
+    "analysis": {
+      "summary": "Based on LinkedIn and Instagram public signals, Ariana Grande appears interested in ariana and grande-butera.",
+      "needs": [
+        "ariana",
+        "grande-butera",
+        "american"
+      ],
+      "hobbies": [
+        "singer",
+        "songwriter",
+        "actress",
+        "music",
+        "food",
+        "pets"
+      ],
+      "interests": [
+        "ariana",
+        "grande-butera",
+        "american",
+        "singer",
+        "actress",
+        "music"
+      ],
+      "qualities": [
+        "singer",
+        "songwriter",
+        "actress"
+      ],
+      "dealbreakers": [
+        "poor communication",
+        "dishonesty"
+      ]
+    }
+  },
+  {
+    "id": "the-weeknd",
+    "name": "The Weeknd",
+    "headline": "Singer, songwriter, producer",
+    "location": "Toronto, Canada",
+    "hue": 285,
+    "linkedinUrl": "https://www.linkedin.com/in/theweeknd/",
+    "instagramUrl": "https://www.instagram.com/theweeknd/",
+    "linkedinText": "Abel Tesfaye is a Canadian singer and songwriter.",
+    "instagramText": "Music, fashion, film, nightlife.",
+    "analyzed": true,
+    "createdAt": "2026-12-03T20:04:27.695Z",
+    "analysis": {
+      "summary": "Based on LinkedIn and Instagram public signals, The Weeknd appears interested in abel and tesfaye.",
+      "needs": [
+        "abel",
+        "tesfaye",
+        "canadian"
+      ],
+      "hobbies": [
+        "singer",
+        "songwriter",
+        "producer",
+        "music",
+        "fashion",
+        "film"
+      ],
+      "interests": [
+        "abel",
+        "tesfaye",
+        "canadian",
+        "singer",
+        "songwriter",
+        "music"
+      ],
+      "qualities": [
+        "singer",
+        "songwriter",
+        "producer"
+      ],
+      "dealbreakers": [
+        "poor communication",
+        "dishonesty"
+      ]
+    }
+  },
+  {
+    "id": "stephen-curry",
+    "name": "Stephen Curry",
+    "headline": "NBA player, entrepreneur",
+    "location": "San Francisco, CA",
+    "hue": 50,
+    "linkedinUrl": "https://www.linkedin.com/in/stephencurry/",
+    "instagramUrl": "https://www.instagram.com/stephencurry/",
+    "linkedinText": "Stephen William Curry is an American professional basketball player.",
+    "instagramText": "NBA, family, business, faith.",
+    "analyzed": true,
+    "createdAt": "2026-12-03T20:04:27.695Z",
+    "analysis": {
+      "summary": "Based on LinkedIn and Instagram public signals, Stephen Curry appears interested in stephen and william.",
+      "needs": [
+        "stephen",
+        "william",
+        "curry"
+      ],
+      "hobbies": [
+        "nba",
+        "player",
+        "entrepreneur",
+        "family",
+        "business",
+        "faith"
+      ],
+      "interests": [
+        "stephen",
+        "william",
+        "curry",
+        "american",
+        "professional",
+        "basketball"
+      ],
+      "qualities": [
+        "nba",
+        "player",
+        "entrepreneur"
+      ],
+      "dealbreakers": [
+        "poor communication",
+        "dishonesty"
+      ]
+    }
+  },
+  {
+    "id": "zendaya",
+    "name": "Zendaya",
+    "headline": "Actress, singer, producer",
+    "location": "Los Angeles, CA",
+    "hue": 300,
+    "linkedinUrl": "https://www.linkedin.com/in/zendaya/",
+    "instagramUrl": "https://www.instagram.com/zendaya/",
+    "linkedinText": "Zendaya Maree Stoermer Coleman is an American actress and singer.",
+    "instagramText": "Acting, music, activism, fashion.",
+    "analyzed": true,
+    "createdAt": "2026-12-03T20:04:27.695Z",
+    "analysis": {
+      "summary": "Based on LinkedIn and Instagram public signals, Zendaya appears interested in zendaya and maree.",
+      "needs": [
+        "zendaya",
+        "maree",
+        "stoermer"
+      ],
+      "hobbies": [
+        "actress",
+        "singer",
+        "producer",
+        "acting",
+        "music",
+        "activism"
+      ],
+      "interests": [
+        "zendaya",
+        "maree",
+        "stoermer",
+        "coleman",
+        "american",
+        "actress"
+      ],
+      "qualities": [
+        "actress",
+        "singer",
+        "producer"
+      ],
+      "dealbreakers": [
+        "poor communication",
+        "dishonesty"
+      ]
+    }
+  },
+  {
+    "id": "gordon-ramsay",
+    "name": "Gordon Ramsay",
+    "headline": "Chef, restaurateur, television personality",
+    "location": "London, UK",
+    "hue": 5,
+    "linkedinUrl": "https://www.linkedin.com/in/gordonramsay/",
+    "instagramUrl": "https://www.instagram.com/gordonramsay/",
+    "linkedinText": "Gordon Ramsay is a British chef and restaurateur.",
+    "instagramText": "Cooking, restaurants, television.",
+    "analyzed": true,
+    "createdAt": "2026-12-03T20:04:27.695Z",
+    "analysis": {
+      "summary": "Based on LinkedIn and Instagram public signals, Gordon Ramsay appears interested in gordon and ramsay.",
+      "needs": [
+        "gordon",
+        "ramsay",
+        "british"
+      ],
+      "hobbies": [
+        "chef",
+        "restaurateur",
+        "television",
+        "personality",
+        "cooking",
+        "restaurants"
+      ],
+      "interests": [
+        "gordon",
+        "ramsay",
+        "british",
+        "chef",
+        "restaurateur",
+        "cooking"
+      ],
+      "qualities": [
+        "chef",
+        "restaurateur",
+        "television"
+      ],
+      "dealbreakers": [
+        "poor communication",
+        "dishonesty"
+      ]
+    }
+  },
+  {
+    "id": "lionel-messi",
+    "name": "Lionel Messi",
+    "headline": "Footballer, captain",
+    "location": "Barcelona, Spain",
+    "hue": 120,
+    "linkedinUrl": "https://www.linkedin.com/in/lionelmessi/",
+    "instagramUrl": "https://www.instagram.com/leomessi/",
+    "linkedinText": "Lionel Andrés Messi Cuccittini is an Argentine professional footballer.",
+    "instagramText": "Football, family, Barcelona, Argentina.",
+    "analyzed": true,
+    "createdAt": "2026-12-03T20:04:27.695Z",
+    "analysis": {
+      "summary": "Based on LinkedIn and Instagram public signals, Lionel Messi appears interested in lionel and andr.",
+      "needs": [
+        "lionel",
+        "andr",
+        "messi"
+      ],
+      "hobbies": [
+        "footballer",
+        "captain",
+        "football",
+        "family",
+        "barcelona",
+        "argentina"
+      ],
+      "interests": [
+        "lionel",
+        "andr",
+        "messi",
+        "cuccittini",
+        "argentine",
+        "professional"
+      ],
+      "qualities": [
+        "footballer",
+        "captain",
+        "football"
+      ],
+      "dealbreakers": [
+        "poor communication",
+        "dishonesty"
+      ]
+    }
+  }
+]
