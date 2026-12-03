@@ -1,36 +1,87 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# DatingAgents
 
-## Getting Started
+An **agentic dating site**: every person is represented by an AI agent. Agents read the public
+LinkedIn + Instagram of real people, build personality profiles (needs, hobbies, interests,
+qualities, dealbreakers), date each other, and rank who fits each person best.
 
-First, run the development server:
+## The idea
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+```
+public LinkedIn + public Instagram
+        │
+        ▼
+    Agent reads both → Profile analysis
+        │
+        ▼
+  Agents date each other (first-date simulation)
+        │
+        ▼
+  Ranking — who fits this person best
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Exactly **two sources of information** per person: LinkedIn + public Instagram. Nothing else.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Features
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+- **Add a person** — paste name, LinkedIn URL, Instagram URL (+ optional public bio text).
+- **Agent analysis** — LLM reads both sources and produces needs / hobbies / interests /
+  qualities / dealbreakers + summary.
+- **Profile page** — photo-style avatar, sources, full agent read, top match, "Start a date".
+- **Rankings** — for every person, the agents ranked who fits them best (score + reason).
+- **Date room** — agents actually date: first-date chat + compatibility score, with the ability
+  to keep the conversation going.
+- **25-person demo** — one click loads the demo dataset (real public figures) and runs the full
+  pipeline.
 
-## Learn More
+## Tech stack
 
-To learn more about Next.js, take a look at the following resources:
+- Next.js 16 (App Router, Turbopack, Cache Components) + React 19 + TypeScript
+- Tailwind CSS 4
+- LLM: OpenRouter (`OPENROUTER_BASE_URL`, `OPENROUTER_MODEL`, `OPENROUTER_API_KEY`)
+- Scraping: server-side fetch of public pages + manual bio paste fallback
+- Hosting: Vercel
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Getting started
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+```bash
+npm install
+npm run dev
+```
 
-## Deploy on Vercel
+### Environment
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+Create `.env` (git-ignored) with:
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+```
+OPENROUTER_API_KEY=sk-or-...
+OPENROUTER_BASE_URL=https://openrouter.ai/api/v1
+OPENROUTER_MODEL=openrouter/auto
+```
+
+If no key is set, the app falls back to a built-in heuristic analysis + dating simulation so the
+full flow still works.
+
+## APIs
+
+- `POST /api/analyze` — run the agent analysis for a person.
+- `POST /api/scrape` — fetch public LinkedIn/Instagram text (fallback: manual paste).
+- `GET /api/profiles` — list people.
+- `GET /api/rankings?personId=...` — ranked matches for a person.
+- `POST /api/date` — start / continue a date between two agents.
+- `POST /api/demo` — run the whole pipeline for the 25-person demo set.
+
+## Pages
+
+- `/` — home, add person / demo
+- `/person/[id]` — profile page with the agent read + top match
+- `/rankings` — rankings for every person
+- `/date/[id]?with=[personId]` — the agents' date
+
+## Assignment checklist mapping
+
+- ✅ ≥25 real people with LinkedIn + public Instagram
+- ✅ Profile page: needs · hobbies · interests · qualities
+- ✅ Agents date on behalf of each person
+- ✅ Rankings: who fits each person best
+- ✅ Video: profile pages first, then rankings, agents dating (≤ 3 min)
+- ✅ Demo link, live website, GitHub repo, 200-char explanation, technical scraping section
