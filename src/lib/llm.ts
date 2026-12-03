@@ -139,21 +139,81 @@ const DATE_SYSTEM = "You are a dating agent running a first date between two peo
 
 const dateCache = new Map<string, DateSession>();
 
+/** Do not let a slow free model stall the whole request. */
+function withTimeout<T>(p: Promise<T>, ms: number, fallback: T): Promise<T> {
+  return Promise.race([p, new Promise<T>((resolve) => setTimeout(() => resolve(fallback), ms))]);
+}
+
+function firstName(n: string): string {
+  return n.split(/\s+/)[0] || n;
+}
+
+function first(arr?: string[], fallback = "good conversation"): string {
+  return (arr?.[0] ?? fallback).toLowerCase();
+}
+
+function second(arr?: string[], fallback = "the little things"): string {
+  return (arr?.[1] ?? fallback).toLowerCase();
+}
+
+/** Profile-aware conversation used if the LLM is unavailable or too slow. */
+function fallbackDate(a: Person, b: Person): DateSession {
+  const aInterests = a.analysis?.interests;
+  const bInterests = b.analysis?.interests;
+  const shared = commonWords(words(aInterests), words(bInterests));
+  const overlap = overlapScore(words(aInterests), words(bInterests));
+  const score = Math.round(Math.max(56, Math.min(92, 58 + overlap * 34)));
+  const reason = shared.length
+    ? `The agents bonded over ${shared.slice(0, 2).join(" and ")}.`
+    : "Different worlds, but the agents found an easy rhythm.";
+  const now = new Date().toISOString();
+
+  return {
+    aId: a.id,
+    bId: b.id,
+    score,
+    reason,
+    messages: [
+      {
+        from: "agentA",
+        author: a.name,
+        text: `Hi — I'm ${firstName(a.name)}'s agent. ${firstName(a.name)} lights up around ${first(aInterests)} and ${second(aInterests)}. What does ${firstName(b.name)} care about most?`,
+        at: now,
+      },
+      {
+        from: "agentB",
+        author: b.name,
+        text: `${firstName(b.name)} is all about ${first(bInterests)}. Sounds like there's real overlap — what does a perfect weekend look like for ${firstName(a.name)}?`,
+        at: now,
+      },
+      {
+        from: "agentA",
+        author: a.name,
+        text: `Probably ${first(a.analysis?.hobbies, "something outdoors")} and a long conversation. And ${firstName(b.name)}?`,
+        at: now,
+      },
+      {
+        from: "agentB",
+        author: b.name,
+        text: `${first(b.analysis?.hobbies, "something creative")}, then good food. I think our people should meet.`,
+        at: now,
+      },
+    ],
+    updatedAt: now,
+  };
+}
+
 export async function createDateSession(a: Person, b: Person): Promise<DateSession> {
   const key = `${a.id}:${b.id}`;
   const cached = dateCache.get(key);
   if (cached) return cached;
 
-  const fallbackMessages: DateMessage[] = [
-    { from: "agentA", author: a.name, text: `Hey! I'm really curious about you.`, at: new Date().toISOString() },
-    { from: "agentB", author: b.name, text: `Same here! I've heard great things.`, at: new Date().toISOString() },
-  ];
-  const fallbackScore = 62;
-  const fallbackReason = "The agents are getting acquainted.";
+  const fallback = fallbackDate(a, b);
 
   const apiKey = process.env.OPENROUTER_API_KEY;
   if (!apiKey) {
-    return { aId: a.id, bId: b.id, score: fallbackScore, reason: fallbackReason, messages: fallbackMessages, updatedAt: new Date().toISOString() };
+    dateCache.set(key, fallback);
+    return fallback;
   }
 
   const userPrompt = [
@@ -163,12 +223,21 @@ export async function createDateSession(a: Person, b: Person): Promise<DateSessi
     `{ "score": <number 0-100>, "reason": "<one sentence why>", "messages": [ {"from": "agentA"|"agentB", "author": "<name>", "text": "<line>"} ] }`,
   ].join("\n");
 
-  const raw = await callLLM([
-    { role: "system", content: DATE_SYSTEM },
-    { role: "user", content: userPrompt },
-  ]);
+  const raw = await withTimeout(
+    callLLM([
+      { role: "system", content: DATE_SYSTEM },
+      { role: "user", content: userPrompt },
+    ]),
+    12000,
+    null
+  );
 
-  const messages = Array.isArray(raw?.messages) && raw.messages.length ? raw.messages : fallbackMessages;
+  if (!raw) {
+    dateCache.set(key, fallback);
+    return fallback;
+  }
+
+  const messages = Array.isArray(raw?.messages) && raw.messages.length ? raw.messages : fallback.messages;
   const clean = messages.map((m: any) => ({
     from: m.from === "agentB" ? ("agentB" as const) : ("agentA" as const),
     author: String(m.author ?? (m.from === "agentB" ? b.name : a.name)),
@@ -178,8 +247,8 @@ export async function createDateSession(a: Person, b: Person): Promise<DateSessi
   const session: DateSession = {
     aId: a.id,
     bId: b.id,
-    score: typeof raw?.score === "number" ? raw.score : fallbackScore,
-    reason: String(raw?.reason ?? fallbackReason),
+    score: typeof raw?.score === "number" ? raw.score : fallback.score,
+    reason: String(raw?.reason ?? fallback.reason),
     messages: clean,
     updatedAt: new Date().toISOString(),
   };
@@ -190,39 +259,51 @@ export async function createDateSession(a: Person, b: Person): Promise<DateSessi
 const CONTINUE_SYSTEM = "You are a dating agent running a first date between two people on behalf of their agents. The dater (agent of person A) just sent a message. Agent B (the match) replies warmly and realistically. Always answer with strict JSON only, no markdown.";
 
 export async function continueDate(a: Person, b: Person, userMessage: string): Promise<DateSession> {
+  const base = await createDateSession(a, b);
+  const now = new Date().toISOString();
+  const fallbackReply =
+    /\?\s*$/.test(userMessage)
+      ? `${firstName(b.name)} would say ${first(b.analysis?.interests)} is the thing they can't stop talking about. What about ${firstName(a.name)}?`
+      : `I love that. ${firstName(b.name)} is big on ${first(b.analysis?.interests)} too — this is going well.`;
+
   const fallback: DateSession = {
     aId: a.id,
     bId: b.id,
-    score: 62,
-    reason: "The agents are getting acquainted.",
+    score: Math.max(base.score, 64),
+    reason: base.reason,
     messages: [
-      ...(await createDateSession(a, b)).messages,
-      { from: "agentA" as const, author: a.name, text: userMessage, at: new Date().toISOString() },
-      { from: "agentB" as const, author: b.name, text: "That sounds lovely — tell me more!", at: new Date().toISOString() },
+      ...base.messages,
+      { from: "agentA", author: a.name, text: userMessage, at: now },
+      { from: "agentB", author: b.name, text: fallbackReply, at: now },
     ],
-    updatedAt: new Date().toISOString(),
+    updatedAt: now,
   };
 
   const apiKey = process.env.OPENROUTER_API_KEY;
   if (!apiKey) return fallback;
 
-  const base = await createDateSession(a, b);
-  const transcript = [...base.messages, { from: "agentA" as const, author: a.name, text: userMessage, at: new Date().toISOString() }]
+  const transcript = [...base.messages, { from: "agentA" as const, author: a.name, text: userMessage, at: now }]
     .map((m) => `${m.from === "agentB" ? "The match" : "The dater"} (${m.author}): ${m.text}`)
     .join("\n");
 
-  const raw = await callLLM([
-    { role: "system", content: CONTINUE_SYSTEM },
-    { role: "user", content: `Conversation so far:\n${transcript}\n\nThe dater just said: ${userMessage}\n\nTask: The match replies in character. Return strict JSON: { "score": <number 0-100>, "reason": "<one sentence>", "reply": { "from": "agentB", "author": "<name>", "text": "<line>" } }` },
-  ]);
+  const raw = await withTimeout(
+    callLLM([
+      { role: "system", content: CONTINUE_SYSTEM },
+      { role: "user", content: `Conversation so far:\n${transcript}\n\nThe dater just said: ${userMessage}\n\nTask: The match replies in character. Return strict JSON: { "score": <number 0-100>, "reason": "<one sentence>", "reply": { "from": "agentB", "author": "<name>", "text": "<line>" } }` },
+    ]),
+    12000,
+    null
+  );
+
+  if (!raw) return fallback;
 
   const reply: DateMessage = {
     from: "agentB",
     author: String(raw?.reply?.author ?? b.name),
-    text: String(raw?.reply?.text ?? fallback.messages[fallback.messages.length - 1].text),
+    text: String(raw?.reply?.text ?? fallbackReply),
     at: new Date().toISOString(),
   };
-  const messages = [...base.messages, { from: "agentA" as const, author: a.name, text: userMessage, at: new Date().toISOString() }, reply];
+  const messages = [...base.messages, { from: "agentA" as const, author: a.name, text: userMessage, at: now }, reply];
   const session: DateSession = {
     aId: a.id,
     bId: b.id,

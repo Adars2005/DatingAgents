@@ -1,8 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { useRouter } from "next/navigation";
-import type { DateSession, Person } from "@/lib/types";
+import type { DateMessage, DateSession, Person } from "@/lib/types";
 
 export default function DateChat({
   session,
@@ -13,25 +12,61 @@ export default function DateChat({
   personA: Person;
   personB: Person;
 }) {
-  const router = useRouter();
-  const [messages, setMessages] = useState(session.messages);
+  const [messages, setMessages] = useState<DateMessage[]>(session.messages);
   const [text, setText] = useState("");
   const [sending, setSending] = useState(false);
 
   async function send() {
     const t = text.trim();
     if (!t || sending) return;
-    setSending(true);
+    const mine: DateMessage = {
+      from: "agentA",
+      author: personA.name,
+      text: t,
+      at: new Date().toISOString(),
+    };
+    setMessages((prev) => [...prev, mine]);
     setText("");
-    const res = await fetch("/api/date", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ aId: personA.id, bId: personB.id, message: t }),
-    });
-    const data = await res.json();
-    if (res.ok) setMessages(data.session.messages);
-    setSending(false);
-    if (!res.ok) router.refresh();
+    setSending(true);
+    try {
+      const res = await fetch("/api/date", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          aId: personA.id,
+          bId: personB.id,
+          message: t,
+          personA,
+          personB,
+        }),
+      });
+      const data = await res.json();
+      if (res.ok) {
+        setMessages(data.session.messages);
+      } else {
+        setMessages((prev) => [
+          ...prev,
+          {
+            from: "system",
+            author: "System",
+            text: "The agents couldn't reply just now. Try sending again.",
+            at: new Date().toISOString(),
+          },
+        ]);
+      }
+    } catch {
+      setMessages((prev) => [
+        ...prev,
+        {
+          from: "system",
+          author: "System",
+          text: "Connection issue — please try again.",
+          at: new Date().toISOString(),
+        },
+      ]);
+    } finally {
+      setSending(false);
+    }
   }
 
   return (
@@ -42,20 +77,33 @@ export default function DateChat({
         <span>{personB.name}</span>
       </div>
       <div className="mb-4 max-h-80 space-y-3 overflow-y-auto rounded-2xl border border-white/10 bg-black/30 p-4">
-        {messages.map((m, i) => (
-          <div key={i} className={`flex ${m.from === "agentB" ? "justify-start" : "justify-end"}`}>
-            <div
-              className={`max-w-[80%] rounded-2xl px-3 py-2 text-sm ${
-                m.from === "agentB"
-                  ? "rounded-tl-none border border-fuchsia-500/30 bg-fuchsia-500/10 text-zinc-100"
-                  : "rounded-tr-none border border-white/10 bg-white/[0.06] text-zinc-200"
-              }`}
-            >
-              <div className="mb-0.5 text-[10px] font-semibold uppercase tracking-wider text-zinc-500">{m.author}</div>
+        {messages.map((m, i) =>
+          m.from === "system" ? (
+            <div key={i} className="text-center text-[11px] text-zinc-500">
               {m.text}
             </div>
+          ) : (
+            <div key={i} className={`flex ${m.from === "agentB" ? "justify-start" : "justify-end"}`}>
+              <div
+                className={`max-w-[80%] rounded-2xl px-3 py-2 text-sm ${
+                  m.from === "agentB"
+                    ? "rounded-tl-none border border-fuchsia-500/30 bg-fuchsia-500/10 text-zinc-100"
+                    : "rounded-tr-none border border-white/10 bg-white/[0.06] text-zinc-200"
+                }`}
+              >
+                <div className="mb-0.5 text-[10px] font-semibold uppercase tracking-wider text-zinc-500">{m.author}</div>
+                {m.text}
+              </div>
+            </div>
+          )
+        )}
+        {sending ? (
+          <div className="flex justify-start">
+            <div className="rounded-2xl rounded-tl-none border border-fuchsia-500/20 bg-fuchsia-500/5 px-4 py-2 text-xs text-fuchsia-300/80">
+              {personB.name} is typing…
+            </div>
           </div>
-        ))}
+        ) : null}
       </div>
       <div className="flex gap-2">
         <input
