@@ -179,6 +179,54 @@ export async function createDateSession(a: Person, b: Person): Promise<DateSessi
   return session;
 }
 
+const CONTINUE_SYSTEM = "You are a dating agent running a first date between two people on behalf of their agents. The dater (agent of person A) just sent a message. Agent B (the match) replies warmly and realistically. Always answer with strict JSON only, no markdown.";
+
+export async function continueDate(a: Person, b: Person, userMessage: string): Promise<DateSession> {
+  const fallback: DateSession = {
+    aId: a.id,
+    bId: b.id,
+    score: 62,
+    reason: "The agents are getting acquainted.",
+    messages: [
+      ...(await createDateSession(a, b)).messages,
+      { from: "agentA" as const, author: a.name, text: userMessage, at: new Date().toISOString() },
+      { from: "agentB" as const, author: b.name, text: "That sounds lovely — tell me more!", at: new Date().toISOString() },
+    ],
+    updatedAt: new Date().toISOString(),
+  };
+
+  const apiKey = process.env.OPENROUTER_API_KEY;
+  if (!apiKey) return fallback;
+
+  const base = await createDateSession(a, b);
+  const transcript = [...base.messages, { from: "agentA" as const, author: a.name, text: userMessage, at: new Date().toISOString() }]
+    .map((m) => `${m.from === "agentB" ? "The match" : "The dater"} (${m.author}): ${m.text}`)
+    .join("\n");
+
+  const raw = await callLLM([
+    { role: "system", content: CONTINUE_SYSTEM },
+    { role: "user", content: `Conversation so far:\n${transcript}\n\nThe dater just said: ${userMessage}\n\nTask: The match replies in character. Return strict JSON: { "score": <number 0-100>, "reason": "<one sentence>", "reply": { "from": "agentB", "author": "<name>", "text": "<line>" } }` },
+  ]);
+
+  const reply: DateMessage = {
+    from: "agentB",
+    author: String(raw?.reply?.author ?? b.name),
+    text: String(raw?.reply?.text ?? fallback.messages[fallback.messages.length - 1].text),
+    at: new Date().toISOString(),
+  };
+  const messages = [...base.messages, { from: "agentA" as const, author: a.name, text: userMessage, at: new Date().toISOString() }, reply];
+  const session: DateSession = {
+    aId: a.id,
+    bId: b.id,
+    score: typeof raw?.score === "number" ? raw.score : fallback.score,
+    reason: String(raw?.reason ?? fallback.reason),
+    messages,
+    updatedAt: new Date().toISOString(),
+  };
+  dateCache.set(`${a.id}:${b.id}`, session);
+  return session;
+}
+
 export async function rankPerson(person: Person, candidates: Person[]): Promise<Match[]> {
   const cached = rankCache.get(person.id);
   if (cached) return cached;
