@@ -1,6 +1,5 @@
 import Link from "next/link";
-import { notFound } from "next/navigation";
-import { getAllPeople, getPerson } from "@/lib/store";
+import { allPeople, findPerson } from "@/lib/session";
 import { rankPerson } from "@/lib/llm";
 import Avatar from "@/components/Avatar";
 import type { ProfileAnalysis } from "@/lib/types";
@@ -28,10 +27,35 @@ export default async function PersonPage({
   params: Promise<{ id: string }>;
 }) {
   const { id } = await params;
-  const person = getPerson(id);
-  if (!person) notFound();
+  const person = await findPerson(id);
+  if (!person) {
+    return (
+      <div className="mx-auto flex min-h-[60vh] max-w-xl flex-col items-center justify-center px-4 text-center">
+        <div className="text-5xl">💔</div>
+        <h1 className="mt-6 text-2xl font-bold tracking-tight">We couldn&apos;t find that profile</h1>
+        <p className="mt-3 text-sm text-zinc-400">
+          Profiles you add live in this browser session. Add the person again on the home
+          page, or explore the 25-person demo.
+        </p>
+        <div className="mt-8 flex flex-wrap justify-center gap-3">
+          <Link
+            href="/#add-person"
+            className="rounded-full bg-gradient-to-r from-violet-600 via-fuchsia-600 to-rose-600 px-5 py-2.5 text-sm font-semibold text-white transition hover:opacity-90"
+          >
+            Add a person
+          </Link>
+          <Link
+            href="/rankings"
+            className="rounded-full border border-white/15 px-5 py-2.5 text-sm font-semibold text-zinc-200 transition hover:border-fuchsia-400/50 hover:text-white"
+          >
+            See the rankings
+          </Link>
+        </div>
+      </div>
+    );
+  }
 
-  const matches = await rankPerson(person, getAllPeople());
+  const matches = rankPerson(person, await allPeople());
   const top = matches[0];
 
   const a: ProfileAnalysis | undefined = person.analysis;

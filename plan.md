@@ -201,3 +201,12 @@ dating-agents/
 > An agentic dating site where 25 real people are represented by AI agents that read their public LinkedIn and Instagram, build personality profiles, date each other, and rank who fits best.
 
 *(~200 chars — trim to fit exactly at submit time.)*
+
+
+## Implementation notes (as shipped)
+
+- **Demo is pre-run.** src/lib/demoData.json holds 25 LLM-analyzed profiles. POST /api/demo reloads that snapshot instantly (no 25-call LLM run, so it never times out on Vercel).
+- **LLM usage.** OpenRouter handles profile analysis and the first-date conversation (OPENROUTER_MODEL + OPENROUTER_FALLBACK_MODELS). Without a key, built-in heuristic fallbacks keep every page functional.
+- **Rankings are deterministic.** Compatibility is computed from each agent's written needs / hobbies / interests / qualities, then normalized to 55-95 within the candidate pool. This keeps /rankings fast and reliable on serverless (no per-pair LLM calls) while still reflecting the agent profiles.
+- **Added profiles persist in a cookie.** Vercel runs each route in its own serverless function, so src/lib/session.ts stores freshly analyzed people in the da_added_profiles cookie as well as in memory. Profile, rankings and date pages read demo data + cookie people, fixing the production 404 at /person/[id].
+- **Scraping is best-effort.** LinkedIn/Instagram frequently block server fetches; the add-person form accepts pasted public bio text as a fallback, and the agent still produces a profile from the available signals.

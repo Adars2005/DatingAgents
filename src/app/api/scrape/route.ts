@@ -14,6 +14,29 @@ function stripTags(html: string): string {
   return text.slice(0, 3000);
 }
 
+const UA =
+  "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36";
+
+async function readPublic(url: string, key: "linkedinText" | "instagramText") {
+  try {
+    const res = await fetch(url, {
+      headers: {
+        "User-Agent": UA,
+        Accept: "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
+        "Accept-Language": "en-US,en;q=0.9",
+      },
+      redirect: "follow",
+      signal: AbortSignal.timeout(6000),
+    });
+    if (!res.ok) return {};
+    const text = stripTags(await res.text());
+    return text ? { [key]: text } : {};
+  } catch {
+    // blocked or unreachable -> caller supplies manual text
+    return {};
+  }
+}
+
 export async function POST(req: Request) {
   const body = await req.json().catch(() => ({}));
   const linkedinUrl = String(body.linkedinUrl ?? "");
@@ -29,26 +52,13 @@ export async function POST(req: Request) {
   if (body.instagramText) out.instagramText = String(body.instagramText);
 
   if (!manual && (linkedinUrl || instagramUrl)) {
-    const urls = [linkedinUrl, instagramUrl].filter(Boolean) as string[];
-    for (const u of urls) {
-      try {
-        const res = await fetch(u, {
-          headers: {
-            "User-Agent":
-              "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36",
-            Accept: "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
-            "Accept-Language": "en-US,en;q=0.9",
-          },
-          redirect: "follow",
-          signal: AbortSignal.timeout(8000),
-        });
-        const html = await res.text();
-        const text = stripTags(html);
-        const key = u.includes("linkedin") ? "linkedinText" : "instagramText";
-        if (!out[key]) out[key] = text;
-      } catch {
-        // blocked or unreachable -> caller supplies manual text
-      }
+    const jobs: Promise<Partial<typeof out>>[] = [];
+    if (linkedinUrl && !out.linkedinText) jobs.push(readPublic(linkedinUrl, "linkedinText"));
+    if (instagramUrl && !out.instagramText) jobs.push(readPublic(instagramUrl, "instagramText"));
+
+    for (const chunk of await Promise.all(jobs)) {
+      if (chunk.linkedinText && !out.linkedinText) out.linkedinText = chunk.linkedinText;
+      if (chunk.instagramText && !out.instagramText) out.instagramText = chunk.instagramText;
     }
   }
 
@@ -61,7 +71,7 @@ export async function POST(req: Request) {
     missing,
     message:
       missing.length && !manual
-        ? "Could not read the public page directly (may be blocked). Paste the public bio text manually."
+        ? "Could not read one or both public pages directly (often blocked). Paste the public bio text manually for a sharper read."
         : undefined,
   });
 }

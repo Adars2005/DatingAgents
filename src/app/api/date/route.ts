@@ -1,7 +1,9 @@
 import { NextResponse } from "next/server";
 import { continueDate, createDateSession } from "@/lib/llm";
-import { getPerson } from "@/lib/store";
+import { findPerson } from "@/lib/session";
 import type { DateSession } from "@/lib/types";
+
+export const maxDuration = 60;
 
 export async function POST(req: Request) {
   const body = await req.json().catch(() => ({}));
@@ -9,8 +11,8 @@ export async function POST(req: Request) {
   const bId = String(body.bId ?? "");
   const message = body.message ? String(body.message) : undefined;
 
-  const a = getPerson(aId);
-  const b = getPerson(bId);
+  const a = await findPerson(aId);
+  const b = await findPerson(bId);
   if (!a || !b) return NextResponse.json({ error: "person not found" }, { status: 404 });
 
   let session: DateSession;

@@ -1,15 +1,15 @@
 import Link from "next/link";
-import { getAllPeople, getPerson } from "@/lib/store";
+import { allPeople } from "@/lib/session";
 import { rankPerson } from "@/lib/llm";
 import Avatar from "@/components/Avatar";
 
+export const instant = false;
+
 export default async function RankingsPage() {
-  const people = getAllPeople();
+  const people = await allPeople();
   const analyzed = people.filter((p) => p.analyzed && p.analysis);
 
-  const entries = await Promise.all(
-    analyzed.map(async (p) => ({ person: p, matches: await rankPerson(p, people) }))
-  );
+  const entries = analyzed.map((p) => ({ person: p, matches: rankPerson(p, people) }));
 
   return (
     <div className="mx-auto max-w-6xl px-4 pb-24 pt-12 sm:px-6">

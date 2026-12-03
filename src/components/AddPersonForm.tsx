@@ -1,14 +1,12 @@
 "use client";
 
 import { useState } from "react";
-import { useRouter } from "next/navigation";
 
 interface Props {
   // demo handled internally
 }
 
 export default function AddPersonForm(_props: Props) {
-  const router = useRouter();
   const [name, setName] = useState("");
   const [headline, setHeadline] = useState("");
   const [location, setLocation] = useState("");
@@ -24,6 +22,25 @@ export default function AddPersonForm(_props: Props) {
     setBusy(true);
     setError(null);
     try {
+      let liText = linkedinText;
+      let igText = instagramText;
+
+      // If links were given but no text pasted, try to read the public pages first.
+      if ((linkedinUrl || instagramUrl) && (!liText.trim() || !igText.trim())) {
+        try {
+          const s = await fetch("/api/scrape", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ linkedinUrl, instagramUrl, manual: false }),
+          });
+          const sd = await s.json();
+          if (!liText.trim() && sd.linkedinText) liText = sd.linkedinText;
+          if (!igText.trim() && sd.instagramText) igText = sd.instagramText;
+        } catch {
+          // scraping may be blocked; fall back to whatever was pasted
+        }
+      }
+
       const res = await fetch("/api/analyze", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -33,13 +50,14 @@ export default function AddPersonForm(_props: Props) {
           location,
           linkedinUrl,
           instagramUrl,
-          linkedinText,
-          instagramText,
+          linkedinText: liText,
+          instagramText: igText,
         }),
       });
       const data = await res.json();
       if (!res.ok) throw new Error(data.error ?? "Analysis failed");
-      router.push(`/person/${data.person.id}`);
+      // Full navigation so the freshly-set profile cookie is always read.
+      window.location.assign(`/person/${data.person.id}`);
     } catch (err: any) {
       setError(err?.message ?? "Something went wrong");
       setBusy(false);
@@ -54,7 +72,7 @@ export default function AddPersonForm(_props: Props) {
       const data = await res.json();
       if (!res.ok) throw new Error(data.error ?? "Demo failed");
       const first = data.people?.[0];
-      router.push(first ? `/person/${first.id}` : "/rankings");
+      window.location.assign(first ? `/person/${first.id}` : "/rankings");
     } catch (err: any) {
       setError(err?.message ?? "Demo failed");
       setBusy(false);

@@ -28,10 +28,19 @@ Exactly **two sources of information** per person: LinkedIn + public Instagram. 
   qualities / dealbreakers + summary.
 - **Profile page** — photo-style avatar, sources, full agent read, top match, "Start a date".
 - **Rankings** — for every person, the agents ranked who fits them best (score + reason).
+  Scoring is deterministic and instant, so it works reliably on every serverless request.
 - **Date room** — agents actually date: first-date chat + compatibility score, with the ability
   to keep the conversation going.
-- **25-person demo** — one click loads the demo dataset (real public figures) and runs the full
-  pipeline.
+- **25-person demo** — one click loads the **pre-run** demo dataset (25 real public figures,
+  analyses already generated) so the whole flow shows instantly with no typing.
+
+## How state works on Vercel
+
+Every route on Vercel is a separate serverless function, so in-memory state does not travel
+between `/api/analyze` and `/person/[id]`. To make “paste your own links → profile page” work in
+production, a freshly analyzed profile is also written to a small `da_added_profiles` cookie.
+Server components, rankings and the date room read the demo store **plus** any profiles in that
+cookie, so added people survive function boundaries and cold starts.
 
 ## Tech stack
 
@@ -56,10 +65,11 @@ Create `.env` (git-ignored) with:
 OPENROUTER_API_KEY=sk-or-...
 OPENROUTER_BASE_URL=https://openrouter.ai/api/v1
 OPENROUTER_MODEL=openrouter/auto
+OPENROUTER_FALLBACK_MODELS=google/gemma-4-31b-it:free,openrouter/free
 ```
 
 If no key is set, the app falls back to a built-in heuristic analysis + dating simulation so the
-full flow still works.
+full flow still works. The same variables are set in the Vercel production environment.
 
 ## APIs
 
@@ -68,7 +78,7 @@ full flow still works.
 - `GET /api/profiles` — list people.
 - `GET /api/rankings?personId=...` — ranked matches for a person.
 - `POST /api/date` — start / continue a date between two agents.
-- `POST /api/demo` — run the whole pipeline for the 25-person demo set.
+- `POST /api/demo` — load the pre-run 25-person demo instantly.
 
 ## Pages
 

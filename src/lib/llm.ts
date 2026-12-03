@@ -26,6 +26,7 @@ async function callLLM(messages: { role: string; content: string }[]): Promise<a
           max_tokens: 1600,
         }),
         cache: "no-store",
+        signal: AbortSignal.timeout(25000),
       });
       if (!res.ok) continue;
       const data = await res.json();
@@ -136,7 +137,6 @@ export async function analyzePerson(p: Person): Promise<ProfileAnalysis> {
 
 const DATE_SYSTEM = "You are a dating agent running a first date between two people on behalf of their agents. Be warm, playful, realistic. Always answer with strict JSON only, no markdown.";
 
-const rankCache = new Map<string, Match[]>();
 const dateCache = new Map<string, DateSession>();
 
 export async function createDateSession(a: Person, b: Person): Promise<DateSession> {
@@ -235,37 +235,100 @@ export async function continueDate(a: Person, b: Person, userMessage: string): P
   return session;
 }
 
-export async function rankPerson(person: Person, candidates: Person[]): Promise<Match[]> {
-  const cached = rankCache.get(person.id);
-  if (cached) return cached;
+function words(items?: string[]): Set<string> {
+  const set = new Set<string>();
+  for (const it of items ?? []) {
+    for (const w of String(it).toLowerCase().split(/[^a-z0-9]+/)) {
+      if (w.length > 2) set.add(w);
+    }
+  }
+  return set;
+}
 
-  const fallback: Match[] = candidates
+function overlapScore(a: Set<string>, b: Set<string>): number {
+  if (!a.size || !b.size) return 0;
+  let hits = 0;
+  for (const w of a) if (b.has(w)) hits++;
+  return hits / Math.min(a.size, b.size);
+}
+
+function commonWords(a: Set<string>, b: Set<string>): string[] {
+  return [...a].filter((w) => b.has(w));
+}
+
+/**
+ * Deterministic compatibility scoring from the agents' written profiles.
+ * Runs instantly and identically on every serverless instance, so rankings
+ * never depend on per-request LLM calls (fast, cheap, reliable).
+ */
+export function rankPerson(person: Person, candidates: Person[]): Match[] {
+  const pa = person.analysis;
+  const pInterests = words(pa?.interests);
+  const pHobbies = words(pa?.hobbies);
+  const pNeeds = words(pa?.needs);
+  const pQualities = words(pa?.qualities);
+
+  const scored = candidates
     .filter((c) => c.id !== person.id)
-    .map((c) => ({
-      personId: c.id,
-      personName: c.name,
-      score: 60,
-      reason: "Partial analysis available",
+    .map((c) => {
+      const ca = c.analysis;
+      if (!pa || !ca) {
+        return {
+          personId: c.id,
+          personName: c.name,
+          score: 52,
+          raw: -1,
+          reason: "Waiting on a fuller read of both profiles.",
+        };
+      }
+
+      const cInterests = words(ca.interests);
+      const cHobbies = words(ca.hobbies);
+      const cQualities = words(ca.qualities);
+      const cNeeds = words(ca.needs);
+
+      const sharedInterests = overlapScore(pInterests, cInterests);
+      const sharedHobbies = overlapScore(pHobbies, cHobbies);
+      const needFit = overlapScore(pNeeds, cQualities);
+      const needFitBack = overlapScore(cNeeds, pQualities);
+
+      const raw = sharedInterests * 30 + sharedHobbies * 16 + needFit * 9 + needFitBack * 7;
+
+      const shared = commonWords(pInterests, cInterests);
+      const bits: string[] = [];
+      if (shared.length) bits.push(`shared love of ${shared.slice(0, 2).join(" and ")}`);
+      if (needFit >= 0.2 && ca.qualities?.length) {
+        bits.push(`${c.name.split(" ")[0]}'s ${ca.qualities[0].toLowerCase()} side matches what they need`);
+      }
+      if (!bits.length && ca.interests?.length) {
+        bits.push(`complementary worlds — ${ca.interests.slice(0, 2).join(" and ")}`);
+      }
+      const reason = bits.length
+        ? bits.join("; ") + "."
+        : "Different worlds, but the agents see room for chemistry.";
+
+      return { personId: c.id, personName: c.name, score: 0, raw, reason };
+    });
+
+  // Normalise within this person's candidate pool so the best fit reads
+  // clearly (55–95) instead of clustering low from keyword overlap.
+  const withAnalysis = scored.filter((m) => m.raw >= 0);
+  const raws = withAnalysis.map((m) => m.raw);
+  const min = Math.min(...raws);
+  const max = Math.max(...raws);
+
+  return scored
+    .map((m) => ({
+      personId: m.personId,
+      personName: m.personName,
+      score:
+        max === min
+          ? 70
+          : m.raw < 0
+            ? 52
+            : Math.round(55 + ((m.raw - min) / (max - min)) * 40),
+      reason: m.reason,
     }))
-    .sort((x, y) => y.score - x.score)
+    .sort((x, y) => y.score - x.score || x.personName.localeCompare(y.personName))
     .slice(0, 10);
-
-  const apiKey = process.env.OPENROUTER_API_KEY;
-  if (!apiKey || !person.analysis) return fallback;
-
-  const others = candidates.filter((c) => c.id !== person.id).slice(0, 12);
-  const results = await Promise.all(
-    others.map(async (c) => {
-      const r = await callLLM([
-        { role: "system", content: "You are a compatibility expert. Answer with strict JSON only, no markdown." },
-        { role: "user", content: JSON.stringify({ person: { name: person.name, needs: person.analysis!.needs, hobbies: person.analysis!.hobbies, interests: person.analysis!.interests }, candidate: { name: c.name, needs: c.analysis?.needs ?? [], hobbies: c.analysis?.hobbies ?? [], interests: c.analysis?.interests ?? [] } }) },
-      ]);
-      const score = typeof r?.score === "number" ? r.score : 60;
-      const reason = typeof r?.reason === "string" ? r.reason : "Good complementary interests";
-      return { personId: c.id, personName: c.name, score, reason };
-    })
-  );
-  const top = results.sort((x, y) => y.score - x.score).slice(0, 10);
-  rankCache.set(person.id, top);
-  return top;
 }

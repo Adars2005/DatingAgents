@@ -1,11 +1,12 @@
-import { notFound } from "next/navigation";
+import Link from "next/link";
 import { createDateSession } from "@/lib/llm";
-import { getPerson } from "@/lib/store";
+import { findPerson } from "@/lib/session";
 import Avatar from "@/components/Avatar";
 import DateChat from "./DateChat";
 import type { DateSession } from "@/lib/types";
 
 export const instant = false;
+export const maxDuration = 60;
 
 export default async function DatePage({
   params,
@@ -19,9 +20,34 @@ export default async function DatePage({
   const withId = Array.isArray(sp.with) ? sp.with[0] : sp.with;
   const otherId = withId ?? "";
 
-  const a = getPerson(id);
-  const b = getPerson(otherId);
-  if (!a || !b) notFound();
+  const a = await findPerson(id);
+  const b = await findPerson(otherId);
+  if (!a || !b) {
+    return (
+      <div className="mx-auto flex min-h-[60vh] max-w-xl flex-col items-center justify-center px-4 text-center">
+        <div className="text-5xl">🥀</div>
+        <h1 className="mt-6 text-2xl font-bold tracking-tight">This date can&apos;t start</h1>
+        <p className="mt-3 text-sm text-zinc-400">
+          One of the two people isn&apos;t available in this session. Add them again, or pick a
+          match from the rankings.
+        </p>
+        <div className="mt-8 flex flex-wrap justify-center gap-3">
+          <Link
+            href="/#add-person"
+            className="rounded-full bg-gradient-to-r from-violet-600 via-fuchsia-600 to-rose-600 px-5 py-2.5 text-sm font-semibold text-white transition hover:opacity-90"
+          >
+            Add a person
+          </Link>
+          <Link
+            href="/rankings"
+            className="rounded-full border border-white/15 px-5 py-2.5 text-sm font-semibold text-zinc-200 transition hover:border-fuchsia-400/50 hover:text-white"
+          >
+            See the rankings
+          </Link>
+        </div>
+      </div>
+    );
+  }
 
   const session: DateSession = await createDateSession(a, b);
 

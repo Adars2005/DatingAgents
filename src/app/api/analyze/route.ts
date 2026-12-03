@@ -1,7 +1,10 @@
 import { NextResponse } from "next/server";
 import { analyzePerson } from "@/lib/llm";
 import { savePerson } from "@/lib/store";
+import { rememberPerson } from "@/lib/session";
 import type { Person } from "@/lib/types";
+
+export const maxDuration = 60;
 
 function slugify(s: string) {
   return (
@@ -42,5 +45,6 @@ export async function POST(req: Request) {
   person.analyzed = true;
   savePerson(person);
 
-  return NextResponse.json({ person });
+  const res = NextResponse.json({ person });
+  return rememberPerson(res, person);
 }
