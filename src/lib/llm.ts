@@ -299,6 +299,51 @@ function fallbackDate(a: Person, b: Person): DateSession {
     ? `The agents bonded over ${shared.slice(0, 2).join(" and ")}.`
     : "Different worlds, but the agents found an easy rhythm.";
   const now = new Date().toISOString();
+  const rnd = seeded(`${a.id}:${b.id}`);
+  const choose = <T,>(arr: T[]): T => arr[Math.floor(rnd() * arr.length)];
+  const fnA = firstName(a.name);
+  const fnB = firstName(b.name);
+  const aInt1 = first(aInterests, "good conversation", a.name);
+  const aInt2 = second(aInterests, "the little things", a.name);
+  const bInt1 = first(bInterests, "good conversation", b.name);
+  const bInt2 = second(bInterests, "the little things", b.name);
+  const aHobby1 = first(a.analysis?.hobbies, "something outdoors", a.name);
+  const aHobby2 = second(a.analysis?.hobbies, "a slow morning", a.name);
+  const bHobby1 = first(b.analysis?.hobbies, "something creative", b.name);
+  const bHobby2 = second(b.analysis?.hobbies, "good food", b.name);
+  const aNeed = first(a.analysis?.needs, "good communication", a.name);
+
+  const intro = choose([
+    `Hi — I'm ${fnA}'s agent. ${fnA} lights up around ${aInt1} and ${aInt2}. What does ${fnB} care about most?`,
+    `Hey, I represent ${fnA}. ${fnA} is happiest around ${aInt1}. Before we go further — what matters most to ${fnB}?`,
+    `Hi from ${fnA}'s agent. ${fnA} is big on ${aInt1} and ${aInt2}. What's ${fnB}'s idea of a good time?`,
+  ]);
+  const bReply = choose([
+    `${fnB} is all about ${bInt1}. Sounds like there's real overlap — what does a perfect weekend look like for ${fnA}?`,
+    `${fnB} would say ${bInt1} first. I like this already. What does ${fnA} do to unwind?`,
+    `${fnB} cares about ${bInt1} and ${bInt2}. That feels compatible. How does ${fnA} spend a free weekend?`,
+  ]);
+  const aWeekend = choose([
+    `Probably ${aHobby1} and a long conversation. And ${fnB}?`,
+    `${aHobby1}, usually — plus ${aHobby2} if there's time. What about ${fnB}?`,
+    `A slow morning, then ${aHobby1}. ${fnB} sounds like they'd keep up. What's their version?`,
+  ]);
+  const bWeekend = choose([
+    `${bHobby1}, then good food. I think our people should meet.`,
+    `${bHobby1} and ${bHobby2}. Honestly, this feels promising.`,
+    `${bHobby2}, and ${bHobby1} when the weather's good. I'd set them up.`,
+  ]);
+  const cap = (s: string) => (s ? s.charAt(0).toUpperCase() + s.slice(1) : s);
+  const aNeedMsg = choose([
+    `Agreed. ${fnA} keeps asking for ${aNeed} — and ${fnB} seems to have it.`,
+    `I'm in. ${cap(aNeed)} is the thing ${fnA} won't compromise on, and this reads well.`,
+    `Same page. ${fnA} wants ${aNeed}; ${fnB} gives that impression.`,
+  ]);
+  const bClose = choose([
+    `Then let's exchange numbers and let them take it from there.`,
+    `Perfect. I'll send ${fnB} your way — they can plan the first one.`,
+    `Deal. I think this one's worth a real date.`,
+  ]);
 
   return {
     aId: a.id,
@@ -306,30 +351,12 @@ function fallbackDate(a: Person, b: Person): DateSession {
     score,
     reason,
     messages: [
-      {
-        from: "agentA",
-        author: a.name,
-        text: `Hi — I'm ${firstName(a.name)}'s agent. ${firstName(a.name)} lights up around ${first(aInterests, "good conversation", a.name)} and ${second(aInterests, "the little things", a.name)}. What does ${firstName(b.name)} care about most?`,
-        at: now,
-      },
-      {
-        from: "agentB",
-        author: b.name,
-        text: `${firstName(b.name)} is all about ${first(bInterests, "good conversation", b.name)}. Sounds like there's real overlap — what does a perfect weekend look like for ${firstName(a.name)}?`,
-        at: now,
-      },
-      {
-        from: "agentA",
-        author: a.name,
-        text: `Probably ${first(a.analysis?.hobbies, "something outdoors", a.name)} and a long conversation. And ${firstName(b.name)}?`,
-        at: now,
-      },
-      {
-        from: "agentB",
-        author: b.name,
-        text: `${first(b.analysis?.hobbies, "something creative", b.name)}, then good food. I think our people should meet.`,
-        at: now,
-      },
+      { from: "agentA", author: a.name, text: intro, at: now },
+      { from: "agentB", author: b.name, text: bReply, at: now },
+      { from: "agentA", author: a.name, text: aWeekend, at: now },
+      { from: "agentB", author: b.name, text: bWeekend, at: now },
+      { from: "agentA", author: a.name, text: aNeedMsg, at: now },
+      { from: "agentB", author: b.name, text: bClose, at: now },
     ],
     updatedAt: now,
   };
@@ -529,24 +556,33 @@ export function rankPerson(person: Person, candidates: Person[]): Match[] {
   const max = Math.max(...raws);
   const degenerate = raws.length > 0 && max === min;
 
-  return scored
-    .map((m) => ({
-      personId: m.personId,
-      personName: m.personName,
-      score:
+  const ranked = scored
+    .map((m) => {
+      const pairHash = hashString(`${person.id}:${m.personId}`);
+      const spark = pairHash % 5;
+      const base =
         m.raw < 0
           ? 52
           : degenerate
-            ? // If every pair ties (e.g. a thin profile), vary the scores
-              // deterministically per pair so the same person doesn't always win.
-              58 + (hashString(`${person.id}:${m.personId}`) % 25)
-            : Math.round(55 + ((m.raw - min) / (max - min)) * 40),
-      reason: m.reason,
-    }))
+            ? 58 + (pairHash % 25)
+            : Math.round(55 + ((m.raw - min) / (max - min)) * 40);
+      return {
+        personId: m.personId,
+        personName: m.personName,
+        score: Math.min(98, base + (m.raw < 0 ? 0 : spark)),
+        reason: m.reason,
+      };
+    })
     .sort(
       (x, y) =>
         y.score - x.score ||
         hashString(`${person.id}:${x.personId}`) - hashString(`${person.id}:${y.personId}`)
     )
     .slice(0, 10);
+
+  // Keep displayed scores unique in a tie-run so the ranking reads clearly.
+  for (let i = 1; i < ranked.length; i++) {
+    if (ranked[i].score >= ranked[i - 1].score) ranked[i].score = Math.max(40, ranked[i - 1].score - 1);
+  }
+  return ranked;
 }

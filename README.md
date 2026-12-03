@@ -25,7 +25,9 @@ Exactly **two sources of information** per person: LinkedIn + public Instagram. 
 
 - **Add a person** — paste name, LinkedIn URL, Instagram URL (+ optional public bio text).
 - **Agent analysis** — LLM reads both sources and produces needs / hobbies / interests /
-  qualities / dealbreakers + summary.
+  qualities / dealbreakers + summary. If public pages are login-walled or the free LLM quota is
+  exhausted, the agent builds a transparent read from the name/headline and any pasted bio, so the
+  flow never breaks and never labels “Instagram” itself as an interest.
 - **Profile page** — photo-style avatar, sources, full agent read, top match, "Start a date".
 - **Rankings** — for every person, the agents ranked who fits them best (score + reason).
   Scoring is deterministic and instant, so it works reliably on every serverless request.
@@ -47,7 +49,10 @@ cookie, so added people survive function boundaries and cold starts.
 - Next.js 16 (App Router, Turbopack, Cache Components) + React 19 + TypeScript
 - Tailwind CSS 4
 - LLM: OpenRouter (`OPENROUTER_BASE_URL`, `OPENROUTER_MODEL`, `OPENROUTER_API_KEY`)
-- Scraping: server-side fetch of public pages + manual bio paste fallback
+- Scraping: server-side `fetch` of public pages with a browser UA + 4s timeout, login-wall
+  detection (pages containing “Log in / Sign up / See photos and videos” are rejected), and a
+  manual bio-paste fallback. This is deliberately best-effort: LinkedIn/Instagram block server
+  reads, so pasted bio text is the highest-signal path.
 - Hosting: Vercel
 
 ## Getting started
@@ -64,12 +69,14 @@ Create `.env` (git-ignored) with:
 ```
 OPENROUTER_API_KEY=sk-or-...
 OPENROUTER_BASE_URL=https://openrouter.ai/api/v1
-OPENROUTER_MODEL=openrouter/auto
-OPENROUTER_FALLBACK_MODELS=google/gemma-4-31b-it:free,openrouter/free
+OPENROUTER_MODEL=nvidia/nemotron-3.5-super-vl:free
+OPENROUTER_FALLBACK_MODELS=google/gemma-4-31b-it:free,google/gemma-4-26b-a4b-it:free,openrouter/free
 ```
 
-If no key is set, the app falls back to a built-in heuristic analysis + dating simulation so the
-full flow still works. The same variables are set in the Vercel production environment.
+If no key is set, or the free-tier daily quota is exhausted, the app falls back to a deterministic
+profile-aware analysis and dating simulation so the full flow still works. The 25 demo profiles are
+pre-analyzed with the LLM and persisted in `src/lib/demoData.json`, so they are unaffected by quota
+limits. The same variables are set in the Vercel production environment.
 
 ## APIs
 

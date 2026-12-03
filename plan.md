@@ -93,7 +93,7 @@ The site must *work*, not just look styled.
 3. **Fallback:** If live scraping is blocked, the site accepts manual text input for the LinkedIn/Instagram summary so the feature still "works."
 
 **Technical section (what we'll write):**  
-*"We scrape the public LinkedIn and public Instagram pages using server-side HTTP requests with browser-like headers, parsing the returned HTML with cheerio to extract the public profile text/bio. No official APIs, no login, no private data — only the two public sources per person. Where anti-bot blocking occurs, the app falls back to manual text input so the feature still works."*
+*"We read the two public sources per person — public LinkedIn and public Instagram. The server fetches each URL with browser-like headers and a 4s timeout, strips scripts/styles/tags, and checks whether the result is a real bio or a login wall. Pages containing 'Log in / Sign up / See photos and videos' are rejected, so platform navigation is never mistaken for a hobby or interest. Because both platforms block server reads most of the time, the form also accepts pasted bio text, which is the highest-signal path. The agent then sends the available text to the LLM; if the free model quota is exhausted, a deterministic profile-aware fallback keeps the page useful and honest. No official APIs, no login, no private data — only the two public sources per person."*
 
 ---
 
@@ -210,3 +210,8 @@ dating-agents/
 - **Rankings are deterministic.** Compatibility is computed from each agent's written needs / hobbies / interests / qualities, then normalized to 55-95 within the candidate pool. This keeps /rankings fast and reliable on serverless (no per-pair LLM calls) while still reflecting the agent profiles.
 - **Added profiles persist in a cookie.** Vercel runs each route in its own serverless function, so src/lib/session.ts stores freshly analyzed people in the da_added_profiles cookie as well as in memory. Profile, rankings and date pages read demo data + cookie people, fixing the production 404 at /person/[id].
 - **Scraping is best-effort.** LinkedIn/Instagram frequently block server fetches; the add-person form accepts pasted public bio text as a fallback, and the agent still produces a profile from the available signals.
+- **Login walls are rejected.** src/lib/text.ts detects "Log in / Sign up / See photos and videos" pages and stops them before analysis, so the word "instagram" can never become a need/hobby/interest.
+- **Legacy junk profiles self-heal.** Profiles saved before this fix are repaired on read: if their signals are all platform names, the agent rebuilds a deterministic read from the name/headline.
+- **Rankings never default to one person.** When a profile has no usable signal and every pair ties, the score is varied deterministically per pair, and ties are broken by a stable hash instead of alphabetically (which used to make Ariana Grande win every time).
+- **Free-tier quota.** The OpenRouter key's daily free-model quota can be exhausted (HTTP 429). The 25 demo profiles are already LLM-analyzed and persisted, so the demo is unaffected; new profiles and date rooms use the profile-aware fallback until the quota resets or credits are added.
+- **Date fallback has variety.** If the LLM is unavailable, the first-date conversation is built from both agents' real needs/hobbies/interests, with seeded phrasing variants (6 messages) so it does not read like one fixed template.
